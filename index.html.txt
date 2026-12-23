@@ -1,0 +1,295 @@
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>CVI Auditory Switch Video Player</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #000000;
+            color: #FFFF00; /* Ultra high-contrast yellow */
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .focus-ring {
+            border: 8px solid #FF0000; /* High-contrast CVI Red/Yellow highlight */
+            box-shadow: 0 0 35px #FF0000;
+            animation: pulse 1.5s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px #FF0000; }
+            100% { box-shadow: 0 0 45px #FFFF00; }
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col justify-between p-6 select-none">
+
+    <!-- Top Status Bar / Header -->
+    <header class="flex justify-between items-center border-b-4 border-yellow-500 pb-4">
+        <h1 id="header-text" class="text-3xl md:text-5xl font-black text-yellow-400 tracking-wide uppercase">
+            CVI Video Menu
+        </h1>
+        <div id="item-counter" class="text-2xl md:text-4xl font-extrabold text-yellow-300">
+            Ready
+        </div>
+    </header>
+
+    <!-- Main Dynamic Content Area -->
+    <main class="flex-1 flex flex-col justify-center items-center text-center px-4 relative">
+        
+        <!-- MENU VIEW -->
+        <div id="menu-view" class="w-full max-w-4xl space-y-8">
+            <p class="text-xl md:text-2xl text-red-500 font-bold uppercase tracking-widest">
+                Switch 1: Next | Switch 2: Choose
+            </p>
+            <div id="card-container" class="bg-black border-4 border-yellow-400 rounded-3xl p-8 md:p-14 transition-all duration-300">
+                <div class="text-yellow-400 text-6xl md:text-8xl mb-6">🔊</div>
+                <h2 id="video-title" class="text-4xl md:text-6xl font-black leading-tight text-white">
+                    Tap Screen to Start
+                </h2>
+                <p id="audio-hint" class="text-2xl md:text-3xl text-yellow-300 mt-6 font-semibold italic">
+                    Tap anywhere once to turn on audio, then press Switch 1
+                </p>
+            </div>
+        </div>
+
+        <!-- PLAYBACK VIEW -->
+        <div id="playback-view" class="hidden w-full h-full flex flex-col justify-between py-4">
+            <!-- Video Container -->
+            <div class="flex-1 flex items-center justify-center bg-zinc-950 rounded-2xl overflow-hidden border-4 border-yellow-500 max-h-[60vh] relative">
+                <div id="youtube-placeholder" class="w-full h-full">
+                    <iframe id="video-iframe" referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <!-- Playback Control Bar (Auditory Scanning Area) -->
+            <div id="controls-container" class="mt-4 grid grid-cols-3 gap-6 p-4 bg-zinc-900 border-4 border-yellow-500 rounded-2xl">
+                <button id-control="pause" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-3xl font-black uppercase">
+                    PAUSE / PLAY
+                </button>
+                <button id-control="back" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-3xl font-black uppercase">
+                    GO BACK TO LIST
+                </button>
+                <button id-control="continue" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-3xl font-black uppercase">
+                    CONTINUE WATCHING
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Instructions -->
+    <footer class="text-center text-red-500 text-xl font-bold uppercase py-2">
+        Switch 1: Space / Key '1' (Next) • Switch 2: Enter / Key '2' (Select)
+    </footer>
+
+    <script>
+        // --- UNIVERSAL PLAYLIST DATA ---
+        // Teachers can easily update, reorder, add or remove videos here:
+        const playlist = [
+            { title: "CVI Books and Music", id: "0qT2S_CqJqA" },
+            { title: "Song: Brown Bear, What Do You See?", id: "M0Uu0-B2tWc" },
+            { title: "I See Spring - Read Aloud Story Time", id: "5g1B64y_QDo" },
+            { title: "Thunder in the Jungle", id: "j0Yw0_I7wsc" },
+            { title: "I Love My White Shoes", id: "N2H6e76_0qM" },
+            { title: "Five Little Pumpkins", id: "Z3uW6lM3Vrc" },
+            { title: "Old MacDonald Had a Farm", id: "hDt_M2m9p2U" },
+            { title: "Goodnight Moon, CVI Adapted", id: "E6MvY6r_C7c" },
+            { title: "The Wheels on the Bus", id: "H2N9Zf2zG6U" },
+            { title: "Winter is Here, CVI Adapted", id: "07B96eB985g" },
+            { title: "Hello Bugs", id: "T635S0N-i_g" },
+            { title: "Fall Leaves Color Song", id: "A5O5gIomg70" },
+            { title: "There Was an Old Lady Who Swallowed a Bat", id: "Qz1bLp0eXgE" },
+            { title: "The Gingerbread Man", id: "zZkLz_l50jY" },
+            { title: "I Love Fall CVI adapted video", id: "fE7Lg4O7HGo" },
+            { title: "Polar Bear, Polar Bear, What Do You Hear?", id: "S6xL6Y0N1aM" },
+            { title: "The Itsy Bitsy Spider", id: "Xm6H2z2lTz0" },
+            { title: "The Very Hungry Caterpillar", id: "75NQK-Sm1YY" },
+            { title: "Five Little Snowmen", id: "G4Qp_vQ1Xz0" },
+            { title: "Wild Animals video for children", id: "88T-lV1f_r8" },
+            { title: "Chicka Chicka Boom Boom", id: "N1oIu98_gG0" },
+            { title: "Five Speckled Frogs", id: "WSC-gObj6m0" },
+            { title: "Twinkle Twinkle Little Star", id: "yCjJyiqpAuU" },
+            { title: "Cars video for kids", id: "V9r_D9jV_S8" },
+            { title: "Big and Little Preschool Video", id: "N2Y8rL_K4S0" },
+            { title: "Counting to 10", id: "0u_C4b7C7m8" }
+        ];
+
+        let currentIndex = 0;
+        let isPlaybackMode = false;
+        let controlIndex = 0; // 0: Pause, 1: Back, 2: Continue
+        let currentUtterance = null;
+        let isVideoPlaying = false;
+        let hasStarted = false;
+
+        // UI Element References
+        const menuView = document.getElementById('menu-view');
+        const playbackView = document.getElementById('playback-view');
+        const cardContainer = document.getElementById('card-container');
+        const videoTitle = document.getElementById('video-title');
+        const itemCounter = document.getElementById('item-counter');
+        const audioHint = document.getElementById('audio-hint');
+        const videoIframe = document.getElementById('video-iframe');
+        const controlButtons = document.querySelectorAll('.control-btn');
+
+        // Text-to-Speech Helper
+        function speak(text, callback) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop any current speech
+                currentUtterance = new SpeechSynthesisUtterance(text);
+                
+                // Customize voice parameters for clear, natural student audio
+                currentUtterance.rate = 0.9;  // Slightly relaxed speed for low vision/CVI
+                currentUtterance.pitch = 1.0;
+                
+                if (callback) {
+                    currentUtterance.onend = callback;
+                }
+                window.speechSynthesis.speak(currentUtterance);
+            } else if (callback) {
+                callback();
+            }
+        }
+
+        // --- MENU LOGIC ---
+        function updateMenu() {
+            const item = playlist[currentIndex];
+            videoTitle.textContent = item.title;
+            itemCounter.textContent = `${currentIndex + 1} of ${playlist.length}`;
+            audioHint.textContent = "Switch 1: Next | Switch 2: Choose";
+            cardContainer.classList.add('focus-ring');
+            
+            // Speak audio prompt
+            speak(`${item.title}`);
+        }
+
+        function scanNext() {
+            if (!hasStarted) {
+                hasStarted = true;
+                updateMenu();
+                return;
+            }
+            if (!isPlaybackMode) {
+                currentIndex = (currentIndex + 1) % playlist.length;
+                updateMenu();
+            } else {
+                // In playback, Switch 1 cycles through controls: Pause -> Back -> Continue
+                controlIndex = (controlIndex + 1) % 3;
+                updatePlaybackControls();
+            }
+        }
+
+        function makeSelection() {
+            if (!hasStarted) {
+                hasStarted = true;
+                updateMenu();
+                return;
+            }
+            if (!isPlaybackMode) {
+                const item = playlist[currentIndex];
+                // Confirm selection verbally before playing
+                speak(`You chose: ${item.title}. Starting video now.`, () => {
+                    startPlayback(item);
+                });
+            } else {
+                executeControlAction();
+            }
+        }
+
+        // --- PLAYBACK LOGIC ---
+        function startPlayback(item) {
+            isPlaybackMode = true;
+            menuView.classList.add('hidden');
+            playbackView.classList.remove('hidden');
+            controlIndex = 0;
+            
+            // Embed YouTube video with autoplay, modest visual interface
+            videoIframe.src = `https://www.youtube.com/embed/${item.id}?autoplay=1&enablejsapi=1&rel=0&controls=1`;
+            isVideoPlaying = true;
+            
+            updatePlaybackControls();
+        }
+
+        function updatePlaybackControls() {
+            controlButtons.forEach((btn, index) => {
+                if (index === controlIndex) {
+                    btn.classList.add('focus-ring', 'bg-red-950', 'text-yellow-300');
+                    btn.style.borderColor = "#FF0000";
+                    
+                    // Announce current selected action
+                    const actionName = btn.getAttribute('id-control');
+                    if (actionName === 'pause') {
+                        speak("Control choice: Pause or Play video.");
+                    } else if (actionName === 'back') {
+                        speak("Control choice: Go back to video list.");
+                    } else if (actionName === 'continue') {
+                        speak("Control choice: Continue watching.");
+                    }
+                } else {
+                    btn.classList.remove('focus-ring', 'bg-red-950', 'text-yellow-300');
+                    btn.style.borderColor = "#FFFF00";
+                }
+            });
+        }
+
+        function executeControlAction() {
+            const currentAction = controlButtons[controlIndex].getAttribute('id-control');
+            
+            if (currentAction === 'pause') {
+                if (isVideoPlaying) {
+                    speak("Pausing video", () => {
+                        videoIframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+                        isVideoPlaying = false;
+                    });
+                } else {
+                    speak("Playing video", () => {
+                        videoIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+                        isVideoPlaying = true;
+                    });
+                }
+            } else if (currentAction === 'back') {
+                speak("Returning to video list", () => {
+                    exitPlayback();
+                });
+            } else if (currentAction === 'continue') {
+                speak("Continuing video", () => {
+                    videoIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
+                    isVideoPlaying = true;
+                });
+            }
+        }
+
+        function exitPlayback() {
+            isPlaybackMode = false;
+            videoIframe.src = "";
+            playbackView.classList.add('hidden');
+            menuView.classList.remove('hidden');
+            updateMenu();
+        }
+
+        // --- SWITCH INTERFACE KEYBOARD MAPPING ---
+        window.addEventListener('keydown', (e) => {
+            // Switch 1: NEXT (Space, Tab, ArrowRight, or key '1')
+            if (e.code === 'Space' || e.code === 'Tab' || e.code === 'ArrowRight' || e.key === '1') {
+                e.preventDefault();
+                scanNext();
+            } 
+            // Switch 2: SELECT (Enter, ArrowLeft, or key '2')
+            else if (e.code === 'Enter' || e.code === 'ArrowLeft' || e.key === '2') {
+                e.preventDefault();
+                makeSelection();
+            }
+        });
+
+        // Start the app on the first click/tap anywhere on the screen
+        window.addEventListener('click', () => {
+            if (!hasStarted) {
+                hasStarted = true;
+                updateMenu();
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
+Once you've saved this to your Desktop as index.html, let me know how it goes when you open it via http://localhost:8000 in Safari or Chrome!
