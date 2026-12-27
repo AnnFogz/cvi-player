@@ -64,9 +64,7 @@
         <div id="playback-view" class="hidden w-full h-full flex flex-col justify-between py-4 min-h-0">
             <!-- Video Container -->
             <div class="flex-1 flex items-center justify-center bg-zinc-950 rounded-2xl overflow-hidden border-4 border-yellow-500 max-h-[60vh] relative">
-                <div id="youtube-placeholder" class="w-full h-full">
-                    <iframe id="video-iframe" referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full" src="" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-                </div>
+                <div id="youtube-player" class="w-full h-full"></div>
             </div>
 
             <!-- Playback Control Bar (Auditory Scanning Area) -->
@@ -169,6 +167,7 @@
         </div>
     </div>
 
+    <script src="https://www.youtube.com/iframe_api"></script>
     <script>
         // --- DEFAULT PLAYLIST (BLANK) ---
         const DEFAULT_PLAYLIST_NAME = "My Playlist";
@@ -193,6 +192,11 @@
         let hasStarted = false;
         let isSettingsOpen = false;
 
+        // YouTube IFrame API state
+        let ytPlayer = null;
+        let isYtApiReady = false;
+        let pendingVideoId = null;
+
         // Voice state
         let availableVoices = [];
         let scanVoiceName = localStorage.getItem('cvi_scan_voice') || '';
@@ -208,7 +212,6 @@
         const videoTitle = document.getElementById('video-title');
         const itemCounter = document.getElementById('item-counter');
         const audioHint = document.getElementById('audio-hint');
-        const videoIframe = document.getElementById('video-iframe');
         const controlButtons = document.querySelectorAll('.control-btn');
 
         // Settings Elements
@@ -229,6 +232,51 @@
         const uploadPlaylistBtn = document.getElementById('upload-playlist-btn');
         const uploadStatus = document.getElementById('upload-status');
 
+        // --- YOUTUBE IFRAME PLAYER API ---
+        function onYouTubeIframeAPIReady() {
+            isYtApiReady = true;
+            if (pendingVideoId && isPlaybackMode) {
+                createOrLoadVideo(pendingVideoId);
+                pendingVideoId = null;
+            }
+        }
+
+        function createOrLoadVideo(videoId) {
+            if (!isYtApiReady || typeof YT === 'undefined' || !YT.Player) {
+                pendingVideoId = videoId;
+                return;
+            }
+
+            if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+                ytPlayer.unMute();
+                ytPlayer.loadVideoById({ videoId: videoId });
+                ytPlayer.playVideo();
+                return;
+            }
+
+            const playerVars = {
+                autoplay: 1,
+                playsinline: 1,
+                rel: 0,
+                controls: 1,
+                mute: 0
+            };
+            if (window.location.origin && window.location.origin.startsWith('http')) {
+                playerVars.origin = window.location.origin;
+            }
+
+            ytPlayer = new YT.Player('youtube-player', {
+                videoId: videoId,
+                playerVars: playerVars,
+                events: {
+                    onReady: (event) => {
+                        event.target.unMute();
+                        event.target.playVideo();
+                    }
+                }
+            });
+        }
+
         // --- VOICE SETUP ---
         function loadVoices() {
             if (!('speechSynthesis' in window)) return;
@@ -242,7 +290,6 @@
                 restoreVoicesBtn.classList.add('hidden');
             }
 
-            // Filter to US English voices (fallback to all English if none found)
             const usVoices = availableVoices.filter(v => v.lang === 'en-US' || v.lang === 'en_US');
             const baseVoices = usVoices.length > 0
                 ? usVoices
@@ -269,10 +316,7 @@
                 voiceOptions.push({ value: `KID_BOY:${kidBaseMale.name}`, baseLabel: "Child - Boy Voice (Higher Pitch)" });
             }
 
-            // Remove hidden voices
             voiceOptions = voiceOptions.filter(opt => !hiddenVoices.includes(opt.value));
-
-            // Sort by most frequently chosen first
             voiceOptions.sort((a, b) => (voiceUsage[b.value] || 0) - (voiceUsage[a.value] || 0));
 
             scanVoiceSelect.innerHTML = '';
@@ -293,7 +337,6 @@
                 selectVoiceSelect.appendChild(o2);
             });
 
-            // Auto-select defaults if none saved
             if (!selectVoiceName && kidBaseFemale && !hiddenVoices.includes(`KID_GIRL:${kidBaseFemale.name}`)) {
                 selectVoiceName = `KID_GIRL:${kidBaseFemale.name}`;
             }
@@ -552,9 +595,8 @@
             }
             if (!isPlaybackMode) {
                 const item = playlist[currentIndex];
-                speak(`You chose: ${item.title}. Starting video now.`, 'select', () => {
-                    startPlayback(item);
-                });
+                speak(`You chose: ${item.title}.`, 'select');
+                startPlayback(item);
             } else {
                 executeControlAction();
             }
@@ -566,22 +608,24 @@
             menuView.classList.add('hidden');
             playbackView.classList.remove('hidden');
             controlIndex = 0;
-            videoIframe.src = `https://www.youtube.com/embed/${item.id}?autoplay=1&enablejsapi=1&rel=0&controls=1`;
-            updatePlaybackControls();
+            createOrLoadVideo(item.id);
+            updatePlaybackControls(false);
         }
 
-        function updatePlaybackControls() {
+        function updatePlaybackControls(shouldSpeak = true) {
             controlButtons.forEach((btn, index) => {
                 if (index === controlIndex) {
                     btn.classList.add('focus-ring', 'bg-red-950', 'text-yellow-300');
                     btn.style.borderColor = "#FF0000";
-                    const actionName = btn.getAttribute('data-control');
-                    if (actionName === 'pause') {
-                        speak("Pause", 'scan');
-                    } else if (actionName === 'play') {
-                        speak("Play", 'scan');
-                    } else if (actionName === 'back') {
-                        speak("Go back to video list", 'scan');
+                    if (shouldSpeak) {
+                        const actionName = btn.getAttribute('data-control');
+                        if (actionName === 'pause') {
+                            speak("Pause", 'scan');
+                        } else if (actionName === 'play') {
+                            speak("Play", 'scan');
+                        } else if (actionName === 'back') {
+                            speak("Go back to video list", 'scan');
+                        }
                     }
                 } else {
                     btn.classList.remove('focus-ring', 'bg-red-950', 'text-yellow-300');
@@ -593,23 +637,28 @@
         function executeControlAction() {
             const currentAction = controlButtons[controlIndex].getAttribute('data-control');
             if (currentAction === 'pause') {
-                speak("Pausing video", 'select', () => {
-                    videoIframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-                });
+                speak("Pausing video", 'select');
+                if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                    ytPlayer.pauseVideo();
+                }
             } else if (currentAction === 'play') {
-                speak("Playing video", 'select', () => {
-                    videoIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                });
+                speak("Playing video", 'select');
+                if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+                    ytPlayer.unMute();
+                    ytPlayer.playVideo();
+                }
             } else if (currentAction === 'back') {
-                speak("Returning to video list", 'select', () => {
-                    exitPlayback();
-                });
+                speak("Returning to video list", 'select');
+                exitPlayback();
             }
         }
 
         function exitPlayback() {
             isPlaybackMode = false;
-            videoIframe.src = "";
+            pendingVideoId = null;
+            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+                ytPlayer.stopVideo();
+            }
             playbackView.classList.add('hidden');
             menuView.classList.remove('hidden');
             updateMenu();
