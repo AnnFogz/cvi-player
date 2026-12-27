@@ -102,21 +102,36 @@
 
             <!-- VOICE SETTINGS -->
             <section class="space-y-4">
-                <h3 class="text-xl font-bold text-white uppercase border-b border-zinc-700 pb-1">1. Voices</h3>
+                <div class="flex justify-between items-center border-b border-zinc-700 pb-1">
+                    <h3 class="text-xl font-bold text-white uppercase">1. Voices</h3>
+                    <button id="restore-voices-btn" class="hidden text-xs font-bold text-yellow-400 hover:underline">
+                        Restore Hidden Voices
+                    </button>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label for="scan-voice-select" class="block font-bold mb-1 text-yellow-300">Scanning Voice (Switch 1):</label>
                         <select id="scan-voice-select" class="w-full bg-black border-2 border-yellow-400 rounded-lg p-2 text-white"></select>
-                        <button id="test-scan-voice" class="mt-2 bg-zinc-800 hover:bg-zinc-700 border border-yellow-400 px-3 py-1 rounded-lg text-sm font-bold text-yellow-300">
-                            Test Scan Voice
-                        </button>
+                        <div class="flex gap-2 mt-2">
+                            <button id="test-scan-voice" class="bg-zinc-800 hover:bg-zinc-700 border border-yellow-400 px-3 py-1 rounded-lg text-sm font-bold text-yellow-300">
+                                Test Voice
+                            </button>
+                            <button id="hide-scan-voice" class="bg-zinc-800 hover:bg-red-900 border border-red-500 px-3 py-1 rounded-lg text-sm font-bold text-red-400">
+                                Hide Voice
+                            </button>
+                        </div>
                     </div>
                     <div>
                         <label for="select-voice-select" class="block font-bold mb-1 text-yellow-300">Selection Voice (Switch 2 — Girl's Voice):</label>
                         <select id="select-voice-select" class="w-full bg-black border-2 border-yellow-400 rounded-lg p-2 text-white"></select>
-                        <button id="test-select-voice" class="mt-2 bg-zinc-800 hover:bg-zinc-700 border border-yellow-400 px-3 py-1 rounded-lg text-sm font-bold text-yellow-300">
-                            Test Select Voice
-                        </button>
+                        <div class="flex gap-2 mt-2">
+                            <button id="test-select-voice" class="bg-zinc-800 hover:bg-zinc-700 border border-yellow-400 px-3 py-1 rounded-lg text-sm font-bold text-yellow-300">
+                                Test Voice
+                            </button>
+                            <button id="hide-select-voice" class="bg-zinc-800 hover:bg-red-900 border border-red-500 px-3 py-1 rounded-lg text-sm font-bold text-red-400">
+                                Hide Voice
+                            </button>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -135,7 +150,7 @@
                 </div>
 
                 <div class="bg-zinc-900 border-2 border-zinc-700 rounded-2xl p-4 space-y-3">
-                    <p class="font-bold text-yellow-300">Upload a New Playlist Document (`.txt` or `.csv`)</p>
+                    <p class="font-bold text-yellow-300">Upload a New Playlist Document (.txt or .csv)</p>
                     <p class="text-sm text-zinc-300">
                         Put one video per line using the format:<br>
                         <code class="text-yellow-400">Video Title | https://www.youtube.com/watch?v=VIDEO_ID</code>
@@ -155,7 +170,7 @@
     </div>
 
     <script>
-        // --- DEFAULT PLAYLIST ---
+        // --- DEFAULT PLAYLIST (BLANK) ---
         const DEFAULT_PLAYLIST_NAME = "My Playlist";
         const defaultPlaylist = [];
 
@@ -182,6 +197,8 @@
         let availableVoices = [];
         let scanVoiceName = localStorage.getItem('cvi_scan_voice') || '';
         let selectVoiceName = localStorage.getItem('cvi_select_voice') || '';
+        let voiceUsage = JSON.parse(localStorage.getItem('cvi_voice_usage') || '{}');
+        let hiddenVoices = JSON.parse(localStorage.getItem('cvi_hidden_voices') || '[]');
 
         // UI Element References
         const menuView = document.getElementById('menu-view');
@@ -202,6 +219,9 @@
         const selectVoiceSelect = document.getElementById('select-voice-select');
         const testScanVoiceBtn = document.getElementById('test-scan-voice');
         const testSelectVoiceBtn = document.getElementById('test-select-voice');
+        const hideScanVoiceBtn = document.getElementById('hide-scan-voice');
+        const hideSelectVoiceBtn = document.getElementById('hide-select-voice');
+        const restoreVoicesBtn = document.getElementById('restore-voices-btn');
         const playlistSelect = document.getElementById('playlist-select');
         const deletePlaylistBtn = document.getElementById('delete-playlist-btn');
         const newPlaylistNameInput = document.getElementById('new-playlist-name');
@@ -215,42 +235,74 @@
             availableVoices = window.speechSynthesis.getVoices();
             if (availableVoices.length === 0) return;
 
+            if (hiddenVoices.length > 0) {
+                restoreVoicesBtn.classList.remove('hidden');
+                restoreVoicesBtn.textContent = `Restore ${hiddenVoices.length} Hidden Voice(s)`;
+            } else {
+                restoreVoicesBtn.classList.add('hidden');
+            }
+
+            // Filter to US English voices (fallback to all English if none found)
+            const usVoices = availableVoices.filter(v => v.lang === 'en-US' || v.lang === 'en_US');
+            const baseVoices = usVoices.length > 0
+                ? usVoices
+                : availableVoices.filter(v => v.lang.startsWith('en'));
+
+            const femaleHints = ['samantha', 'ava', 'allison', 'susan', 'victoria', 'zira', 'nicky', 'karen', 'moira', 'tessa', 'female'];
+            const maleHints = ['aaron', 'alex', 'daniel', 'fred', 'evan', 'nathan', 'tom', 'david', 'mark', 'male'];
+
+            let voiceOptions = baseVoices.map(voice => {
+                const lower = voice.name.toLowerCase();
+                let tag = 'US';
+                if (femaleHints.some(h => lower.includes(h))) tag = 'US Female';
+                else if (maleHints.some(h => lower.includes(h))) tag = 'US Male';
+                return { value: voice.name, baseLabel: `${voice.name} (${tag})` };
+            });
+
+            const kidBaseFemale = baseVoices.find(v => femaleHints.some(h => v.name.toLowerCase().includes(h)));
+            const kidBaseMale = baseVoices.find(v => maleHints.some(h => v.name.toLowerCase().includes(h)));
+
+            if (kidBaseFemale) {
+                voiceOptions.push({ value: `KID_GIRL:${kidBaseFemale.name}`, baseLabel: "Child - Girl Voice (Higher Pitch)" });
+            }
+            if (kidBaseMale) {
+                voiceOptions.push({ value: `KID_BOY:${kidBaseMale.name}`, baseLabel: "Child - Boy Voice (Higher Pitch)" });
+            }
+
+            // Remove hidden voices
+            voiceOptions = voiceOptions.filter(opt => !hiddenVoices.includes(opt.value));
+
+            // Sort by most frequently chosen first
+            voiceOptions.sort((a, b) => (voiceUsage[b.value] || 0) - (voiceUsage[a.value] || 0));
+
             scanVoiceSelect.innerHTML = '';
             selectVoiceSelect.innerHTML = '';
 
-            availableVoices.forEach(voice => {
-                const label = `${voice.name} (${voice.lang})`;
-                const opt1 = document.createElement('option');
-                opt1.value = voice.name;
-                opt1.textContent = label;
-                scanVoiceSelect.appendChild(opt1);
+            voiceOptions.forEach(opt => {
+                const count = voiceUsage[opt.value] || 0;
+                const label = count > 0 ? `★ ${opt.baseLabel}` : opt.baseLabel;
 
-                const opt2 = document.createElement('option');
-                opt2.value = voice.name;
-                opt2.textContent = label;
-                selectVoiceSelect.appendChild(opt2);
+                const o1 = document.createElement('option');
+                o1.value = opt.value;
+                o1.textContent = label;
+                scanVoiceSelect.appendChild(o1);
+
+                const o2 = document.createElement('option');
+                o2.value = opt.value;
+                o2.textContent = label;
+                selectVoiceSelect.appendChild(o2);
             });
 
-            // Auto-pick a girl's/female voice for selection if none saved
-            if (!selectVoiceName) {
-                const femaleHints = ['samantha', 'karen', 'moira', 'tessa', 'victoria', 'ava', 'allison', 'susan', 'zira', 'hazel', 'fiona', 'serena', 'google us english', 'female'];
-                const girlVoice = availableVoices.find(v =>
-                    femaleHints.some(hint => v.name.toLowerCase().includes(hint))
-                );
-                if (girlVoice) selectVoiceName = girlVoice.name;
+            // Auto-select defaults if none saved
+            if (!selectVoiceName && kidBaseFemale && !hiddenVoices.includes(`KID_GIRL:${kidBaseFemale.name}`)) {
+                selectVoiceName = `KID_GIRL:${kidBaseFemale.name}`;
+            }
+            if (!scanVoiceName && kidBaseMale && !hiddenVoices.includes(kidBaseMale.name)) {
+                scanVoiceName = kidBaseMale.name;
             }
 
-            // Auto-pick a different voice for scanning if none saved
-            if (!scanVoiceName) {
-                const maleHints = ['daniel', 'alex', 'fred', 'oliver', 'aaron', 'david', 'mark', 'arthur', 'male'];
-                const scanVoice = availableVoices.find(v =>
-                    v.name !== selectVoiceName && maleHints.some(hint => v.name.toLowerCase().includes(hint))
-                ) || availableVoices.find(v => v.name !== selectVoiceName) || availableVoices[0];
-                if (scanVoice) scanVoiceName = scanVoice.name;
-            }
-
-            if (scanVoiceName) scanVoiceSelect.value = scanVoiceName;
-            if (selectVoiceName) selectVoiceSelect.value = selectVoiceName;
+            if (scanVoiceName && !hiddenVoices.includes(scanVoiceName)) scanVoiceSelect.value = scanVoiceName;
+            if (selectVoiceName && !hiddenVoices.includes(selectVoiceName)) selectVoiceSelect.value = selectVoiceName;
         }
 
         if ('speechSynthesis' in window) {
@@ -258,14 +310,51 @@
             window.speechSynthesis.onvoiceschanged = loadVoices;
         }
 
+        function recordVoiceUse(voiceVal) {
+            voiceUsage[voiceVal] = (voiceUsage[voiceVal] || 0) + 1;
+            localStorage.setItem('cvi_voice_usage', JSON.stringify(voiceUsage));
+        }
+
         scanVoiceSelect.addEventListener('change', () => {
             scanVoiceName = scanVoiceSelect.value;
             localStorage.setItem('cvi_scan_voice', scanVoiceName);
+            recordVoiceUse(scanVoiceName);
+            loadVoices();
         });
 
         selectVoiceSelect.addEventListener('change', () => {
             selectVoiceName = selectVoiceSelect.value;
             localStorage.setItem('cvi_select_voice', selectVoiceName);
+            recordVoiceUse(selectVoiceName);
+            loadVoices();
+        });
+
+        hideScanVoiceBtn.addEventListener('click', () => {
+            const val = scanVoiceSelect.value;
+            if (!val) return;
+            if (!hiddenVoices.includes(val)) {
+                hiddenVoices.push(val);
+                localStorage.setItem('cvi_hidden_voices', JSON.stringify(hiddenVoices));
+                if (scanVoiceName === val) scanVoiceName = '';
+                loadVoices();
+            }
+        });
+
+        hideSelectVoiceBtn.addEventListener('click', () => {
+            const val = selectVoiceSelect.value;
+            if (!val) return;
+            if (!hiddenVoices.includes(val)) {
+                hiddenVoices.push(val);
+                localStorage.setItem('cvi_hidden_voices', JSON.stringify(hiddenVoices));
+                if (selectVoiceName === val) selectVoiceName = '';
+                loadVoices();
+            }
+        });
+
+        restoreVoicesBtn.addEventListener('click', () => {
+            hiddenVoices = [];
+            localStorage.setItem('cvi_hidden_voices', JSON.stringify(hiddenVoices));
+            loadVoices();
         });
 
         function speak(text, mode = 'scan', callback = null) {
@@ -275,16 +364,22 @@
             }
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(text);
-            const targetName = mode === 'select' ? selectVoiceName : scanVoiceName;
-            const chosenVoice = availableVoices.find(v => v.name === targetName);
-            if (chosenVoice) {
-                utterance.voice = chosenVoice;
+            const rawTarget = mode === 'select' ? selectVoiceName : scanVoiceName;
+
+            let voiceName = rawTarget;
+            let isKid = false;
+            if (rawTarget.startsWith('KID_GIRL:') || rawTarget.startsWith('KID_BOY:')) {
+                voiceName = rawTarget.split(':')[1];
+                isKid = true;
             }
+
+            const chosenVoice = availableVoices.find(v => v.name === voiceName);
+            if (chosenVoice) utterance.voice = chosenVoice;
+
             utterance.rate = mode === 'select' ? 0.95 : 0.9;
-            utterance.pitch = mode === 'select' ? 1.15 : 0.95; // Slightly brighter pitch for girl's selection voice
-            if (callback) {
-                utterance.onend = callback;
-            }
+            utterance.pitch = isKid ? 1.45 : (mode === 'select' ? 1.1 : 0.95);
+
+            if (callback) utterance.onend = callback;
             window.speechSynthesis.speak(utterance);
         }
 
@@ -346,7 +441,7 @@
             reader.onload = (e) => {
                 const lines = e.target.result.split(/\r?\n/);
                 const parsed = [];
-                lines.forEach((line, idx) => {
+                lines.forEach((line) => {
                     const clean = line.trim();
                     if (!clean) return;
                     let title = `Video ${parsed.length + 1}`;
@@ -411,7 +506,13 @@
 
         // --- MENU LOGIC ---
         function updateMenu() {
-            if (!playlist || playlist.length === 0) return;
+            if (!playlist || playlist.length === 0) {
+                videoTitle.textContent = "No Videos Yet";
+                itemCounter.textContent = "0 of 0";
+                audioHint.textContent = "Open ⚙ Settings to upload a playlist (.txt or .csv)";
+                cardContainer.classList.remove('focus-ring');
+                return;
+            }
             const item = playlist[currentIndex];
             videoTitle.textContent = item.title;
             itemCounter.textContent = `${currentIndex + 1} of ${playlist.length}`;
@@ -423,6 +524,10 @@
         function scanNext() {
             if (!hasStarted) {
                 hasStarted = true;
+                updateMenu();
+                return;
+            }
+            if (!playlist || playlist.length === 0) {
                 updateMenu();
                 return;
             }
@@ -438,6 +543,10 @@
         function makeSelection() {
             if (!hasStarted) {
                 hasStarted = true;
+                updateMenu();
+                return;
+            }
+            if (!playlist || playlist.length === 0) {
                 updateMenu();
                 return;
             }
