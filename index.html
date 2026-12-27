@@ -25,17 +25,24 @@
 <body class="h-screen overflow-hidden flex flex-col justify-between p-6 select-none">
 
     <!-- Top Status Bar / Header -->
-    <header class="flex justify-between items-center border-b-4 border-yellow-500 pb-4">
-        <h1 id="header-text" class="text-3xl md:text-5xl font-black text-yellow-400 tracking-wide uppercase">
-            CVI Video Menu
-        </h1>
-        <div id="item-counter" class="text-2xl md:text-4xl font-extrabold text-yellow-300">
-            Ready
+    <header class="flex justify-between items-center border-b-4 border-yellow-500 pb-4 gap-4">
+        <div class="flex items-center gap-4 min-w-0">
+            <h1 id="header-text" class="text-2xl md:text-5xl font-black text-yellow-400 tracking-wide uppercase truncate">
+                CVI Video Menu
+            </h1>
+        </div>
+        <div class="flex items-center gap-4 shrink-0">
+            <div id="item-counter" class="text-xl md:text-3xl font-extrabold text-yellow-300">
+                Ready
+            </div>
+            <button id="open-settings-btn" class="bg-zinc-900 hover:bg-zinc-800 border-2 border-yellow-400 text-yellow-300 px-4 py-2 rounded-xl text-base md:text-xl font-bold uppercase">
+                ⚙ Settings
+            </button>
         </div>
     </header>
 
     <!-- Main Dynamic Content Area -->
-    <main class="flex-1 flex flex-col justify-center items-center text-center px-4 relative">
+    <main class="flex-1 flex flex-col justify-center items-center text-center px-4 relative min-h-0">
         
         <!-- MENU VIEW -->
         <div id="menu-view" class="w-full max-w-4xl space-y-8">
@@ -54,7 +61,7 @@
         </div>
 
         <!-- PLAYBACK VIEW -->
-        <div id="playback-view" class="hidden w-full h-full flex flex-col justify-between py-4">
+        <div id="playback-view" class="hidden w-full h-full flex flex-col justify-between py-4 min-h-0">
             <!-- Video Container -->
             <div class="flex-1 flex items-center justify-center bg-zinc-950 rounded-2xl overflow-hidden border-4 border-yellow-500 max-h-[60vh] relative">
                 <div id="youtube-placeholder" class="w-full h-full">
@@ -64,14 +71,14 @@
 
             <!-- Playback Control Bar (Auditory Scanning Area) -->
             <div id="controls-container" class="mt-4 grid grid-cols-3 gap-6 p-4 bg-zinc-900 border-4 border-yellow-500 rounded-2xl">
-                <button id-control="pause" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-3xl font-black uppercase">
-                    PAUSE / PLAY
+                <button data-control="pause" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-2xl md:text-3xl font-black uppercase">
+                    PAUSE
                 </button>
-                <button id-control="back" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-3xl font-black uppercase">
+                <button data-control="play" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-2xl md:text-3xl font-black uppercase">
+                    PLAY
+                </button>
+                <button data-control="back" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-2xl md:text-3xl font-black uppercase">
                     GO BACK TO LIST
-                </button>
-                <button id-control="continue" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-3xl font-black uppercase">
-                    CONTINUE WATCHING
                 </button>
             </div>
         </div>
@@ -79,13 +86,78 @@
     </main>
 
     <!-- Footer Instructions -->
-    <footer class="text-center text-red-500 text-xl font-bold uppercase py-2">
+    <footer class="text-center text-red-500 text-lg md:text-xl font-bold uppercase py-2">
         Switch 1: Space / Key '1' (Next) • Switch 2: Enter / Key '2' (Select)
     </footer>
 
+    <!-- SETTINGS & PLAYLIST MANAGER MODAL -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-zinc-950 border-4 border-yellow-400 rounded-3xl w-full max-w-3xl p-6 md:p-8 text-left space-y-6 text-yellow-200">
+            <div class="flex justify-between items-center border-b-2 border-yellow-500 pb-4">
+                <h2 class="text-2xl md:text-3xl font-black text-yellow-400 uppercase">Settings &amp; Playlists</h2>
+                <button id="close-settings-btn" class="bg-red-700 hover:bg-red-600 text-white font-black px-5 py-2 rounded-xl text-lg uppercase">
+                    Done
+                </button>
+            </div>
+
+            <!-- VOICE SETTINGS -->
+            <section class="space-y-4">
+                <h3 class="text-xl font-bold text-white uppercase border-b border-zinc-700 pb-1">1. Voices</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="scan-voice-select" class="block font-bold mb-1 text-yellow-300">Scanning Voice (Switch 1):</label>
+                        <select id="scan-voice-select" class="w-full bg-black border-2 border-yellow-400 rounded-lg p-2 text-white"></select>
+                        <button id="test-scan-voice" class="mt-2 bg-zinc-800 hover:bg-zinc-700 border border-yellow-400 px-3 py-1 rounded-lg text-sm font-bold text-yellow-300">
+                            Test Scan Voice
+                        </button>
+                    </div>
+                    <div>
+                        <label for="select-voice-select" class="block font-bold mb-1 text-yellow-300">Selection Voice (Switch 2 — Girl's Voice):</label>
+                        <select id="select-voice-select" class="w-full bg-black border-2 border-yellow-400 rounded-lg p-2 text-white"></select>
+                        <button id="test-select-voice" class="mt-2 bg-zinc-800 hover:bg-zinc-700 border border-yellow-400 px-3 py-1 rounded-lg text-sm font-bold text-yellow-300">
+                            Test Select Voice
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PLAYLIST SWITCHER & UPLOADER -->
+            <section class="space-y-4">
+                <h3 class="text-xl font-bold text-white uppercase border-b border-zinc-700 pb-1">2. Student Playlists</h3>
+                <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-end">
+                    <div class="flex-1">
+                        <label for="playlist-select" class="block font-bold mb-1 text-yellow-300">Active Playlist:</label>
+                        <select id="playlist-select" class="w-full bg-black border-2 border-yellow-400 rounded-lg p-2 text-white"></select>
+                    </div>
+                    <button id="delete-playlist-btn" class="bg-zinc-800 hover:bg-red-900 border border-red-500 text-red-400 font-bold px-4 py-2 rounded-lg">
+                        Delete Playlist
+                    </button>
+                </div>
+
+                <div class="bg-zinc-900 border-2 border-zinc-700 rounded-2xl p-4 space-y-3">
+                    <p class="font-bold text-yellow-300">Upload a New Playlist Document (`.txt` or `.csv`)</p>
+                    <p class="text-sm text-zinc-300">
+                        Put one video per line using the format:<br>
+                        <code class="text-yellow-400">Video Title | https://www.youtube.com/watch?v=VIDEO_ID</code>
+                        (or comma-separated for CSV).
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <input id="new-playlist-name" type="text" placeholder="Student or Playlist Name (e.g. Maya - Music)" class="bg-black border-2 border-yellow-400 rounded-lg p-2 text-white">
+                        <input id="playlist-file-input" type="file" accept=".txt,.csv" class="bg-black border-2 border-yellow-400 rounded-lg p-1.5 text-sm text-white">
+                    </div>
+                    <button id="upload-playlist-btn" class="bg-yellow-400 hover:bg-yellow-300 text-black font-black px-5 py-2 rounded-xl uppercase">
+                        Load &amp; Save Uploaded Playlist
+                    </button>
+                    <p id="upload-status" class="text-sm font-bold text-green-400 hidden"></p>
+                </div>
+            </section>
+        </div>
+    </div>
+
     <script>
-        // --- UNIVERSAL PLAYLIST DATA ---
-        const playlist = [
+        // --- DEFAULT PLAYLIST ---
+        const DEFAULT_PLAYLIST_NAME = "Default CVI Playlist";
+        const defaultPlaylist = [
             { title: "CVI Books and Music", id: "0qT2S_CqJqA" },
             { title: "Song: Brown Bear, What Do You See?", id: "M0Uu0-B2tWc" },
             { title: "I See Spring - Read Aloud Story Time", id: "5g1B64y_QDo" },
@@ -114,16 +186,34 @@
             { title: "Counting to 10", id: "0u_C4b7C7m8" }
         ];
 
+        // --- STORAGE & STATE ---
+        let savedPlaylists = JSON.parse(localStorage.getItem('cvi_playlists') || 'null');
+        if (!savedPlaylists || Object.keys(savedPlaylists).length === 0) {
+            savedPlaylists = { [DEFAULT_PLAYLIST_NAME]: defaultPlaylist };
+            localStorage.setItem('cvi_playlists', JSON.stringify(savedPlaylists));
+        }
+
+        let activePlaylistName = localStorage.getItem('cvi_active_playlist') || DEFAULT_PLAYLIST_NAME;
+        if (!savedPlaylists[activePlaylistName]) {
+            activePlaylistName = Object.keys(savedPlaylists)[0];
+        }
+        let playlist = savedPlaylists[activePlaylistName];
+
         let currentIndex = 0;
         let isPlaybackMode = false;
-        let controlIndex = 0; // 0: Pause, 1: Back, 2: Continue
-        let currentUtterance = null;
-        let isVideoPlaying = false;
+        let controlIndex = 0; // 0: Pause, 1: Play, 2: Back
         let hasStarted = false;
+        let isSettingsOpen = false;
+
+        // Voice state
+        let availableVoices = [];
+        let scanVoiceName = localStorage.getItem('cvi_scan_voice') || '';
+        let selectVoiceName = localStorage.getItem('cvi_select_voice') || '';
 
         // UI Element References
         const menuView = document.getElementById('menu-view');
         const playbackView = document.getElementById('playback-view');
+        const headerText = document.getElementById('header-text');
         const cardContainer = document.getElementById('card-container');
         const videoTitle = document.getElementById('video-title');
         const itemCounter = document.getElementById('item-counter');
@@ -131,30 +221,230 @@
         const videoIframe = document.getElementById('video-iframe');
         const controlButtons = document.querySelectorAll('.control-btn');
 
-        // Text-to-Speech Helper
-        function speak(text, callback) {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                currentUtterance = new SpeechSynthesisUtterance(text);
-                currentUtterance.rate = 0.9;
-                currentUtterance.pitch = 1.0;
-                if (callback) {
-                    currentUtterance.onend = callback;
-                }
-                window.speechSynthesis.speak(currentUtterance);
-            } else if (callback) {
-                callback();
+        // Settings Elements
+        const settingsModal = document.getElementById('settings-modal');
+        const openSettingsBtn = document.getElementById('open-settings-btn');
+        const closeSettingsBtn = document.getElementById('close-settings-btn');
+        const scanVoiceSelect = document.getElementById('scan-voice-select');
+        const selectVoiceSelect = document.getElementById('select-voice-select');
+        const testScanVoiceBtn = document.getElementById('test-scan-voice');
+        const testSelectVoiceBtn = document.getElementById('test-select-voice');
+        const playlistSelect = document.getElementById('playlist-select');
+        const deletePlaylistBtn = document.getElementById('delete-playlist-btn');
+        const newPlaylistNameInput = document.getElementById('new-playlist-name');
+        const playlistFileInput = document.getElementById('playlist-file-input');
+        const uploadPlaylistBtn = document.getElementById('upload-playlist-btn');
+        const uploadStatus = document.getElementById('upload-status');
+
+        // --- VOICE SETUP ---
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            availableVoices = window.speechSynthesis.getVoices();
+            if (availableVoices.length === 0) return;
+
+            scanVoiceSelect.innerHTML = '';
+            selectVoiceSelect.innerHTML = '';
+
+            availableVoices.forEach(voice => {
+                const label = `${voice.name} (${voice.lang})`;
+                const opt1 = document.createElement('option');
+                opt1.value = voice.name;
+                opt1.textContent = label;
+                scanVoiceSelect.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = voice.name;
+                opt2.textContent = label;
+                selectVoiceSelect.appendChild(opt2);
+            });
+
+            // Auto-pick a girl's/female voice for selection if none saved
+            if (!selectVoiceName) {
+                const femaleHints = ['samantha', 'karen', 'moira', 'tessa', 'victoria', 'ava', 'allison', 'susan', 'zira', 'hazel', 'fiona', 'serena', 'google us english', 'female'];
+                const girlVoice = availableVoices.find(v =>
+                    femaleHints.some(hint => v.name.toLowerCase().includes(hint))
+                );
+                if (girlVoice) selectVoiceName = girlVoice.name;
             }
+
+            // Auto-pick a different voice for scanning if none saved
+            if (!scanVoiceName) {
+                const maleHints = ['daniel', 'alex', 'fred', 'oliver', 'aaron', 'david', 'mark', 'arthur', 'male'];
+                const scanVoice = availableVoices.find(v =>
+                    v.name !== selectVoiceName && maleHints.some(hint => v.name.toLowerCase().includes(hint))
+                ) || availableVoices.find(v => v.name !== selectVoiceName) || availableVoices[0];
+                if (scanVoice) scanVoiceName = scanVoice.name;
+            }
+
+            if (scanVoiceName) scanVoiceSelect.value = scanVoiceName;
+            if (selectVoiceName) selectVoiceSelect.value = selectVoiceName;
         }
+
+        if ('speechSynthesis' in window) {
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        scanVoiceSelect.addEventListener('change', () => {
+            scanVoiceName = scanVoiceSelect.value;
+            localStorage.setItem('cvi_scan_voice', scanVoiceName);
+        });
+
+        selectVoiceSelect.addEventListener('change', () => {
+            selectVoiceName = selectVoiceSelect.value;
+            localStorage.setItem('cvi_select_voice', selectVoiceName);
+        });
+
+        function speak(text, mode = 'scan', callback = null) {
+            if (!('speechSynthesis' in window)) {
+                if (callback) callback();
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            const targetName = mode === 'select' ? selectVoiceName : scanVoiceName;
+            const chosenVoice = availableVoices.find(v => v.name === targetName);
+            if (chosenVoice) {
+                utterance.voice = chosenVoice;
+            }
+            utterance.rate = mode === 'select' ? 0.95 : 0.9;
+            utterance.pitch = mode === 'select' ? 1.15 : 0.95; // Slightly brighter pitch for girl's selection voice
+            if (callback) {
+                utterance.onend = callback;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+
+        testScanVoiceBtn.addEventListener('click', () => speak("This is your scanning voice.", 'scan'));
+        testSelectVoiceBtn.addEventListener('click', () => speak("This is your selection voice.", 'select'));
+
+        // --- PLAYLIST MANAGER ---
+        function refreshPlaylistDropdown() {
+            playlistSelect.innerHTML = '';
+            Object.keys(savedPlaylists).forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = `${name} (${savedPlaylists[name].length} videos)`;
+                playlistSelect.appendChild(opt);
+            });
+            playlistSelect.value = activePlaylistName;
+            headerText.textContent = activePlaylistName === DEFAULT_PLAYLIST_NAME ? "CVI Video Menu" : activePlaylistName;
+        }
+
+        function extractYouTubeId(input) {
+            const trimmed = input.trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+            const match = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        playlistSelect.addEventListener('change', () => {
+            activePlaylistName = playlistSelect.value;
+            playlist = savedPlaylists[activePlaylistName];
+            localStorage.setItem('cvi_active_playlist', activePlaylistName);
+            currentIndex = 0;
+            refreshPlaylistDropdown();
+            if (hasStarted && !isPlaybackMode) updateMenu();
+        });
+
+        deletePlaylistBtn.addEventListener('click', () => {
+            if (Object.keys(savedPlaylists).length <= 1) {
+                alert("You must keep at least one playlist.");
+                return;
+            }
+            if (confirm(`Delete playlist "${activePlaylistName}"?`)) {
+                delete savedPlaylists[activePlaylistName];
+                activePlaylistName = Object.keys(savedPlaylists)[0];
+                playlist = savedPlaylists[activePlaylistName];
+                localStorage.setItem('cvi_playlists', JSON.stringify(savedPlaylists));
+                localStorage.setItem('cvi_active_playlist', activePlaylistName);
+                currentIndex = 0;
+                refreshPlaylistDropdown();
+            }
+        });
+
+        uploadPlaylistBtn.addEventListener('click', () => {
+            const file = playlistFileInput.files[0];
+            if (!file) {
+                alert("Please choose a .txt or .csv file first.");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const lines = e.target.result.split(/\r?\n/);
+                const parsed = [];
+                lines.forEach((line, idx) => {
+                    const clean = line.trim();
+                    if (!clean) return;
+                    let title = `Video ${parsed.length + 1}`;
+                    let urlPart = clean;
+                    if (clean.includes('|')) {
+                        const parts = clean.split('|');
+                        title = parts[0].trim();
+                        urlPart = parts[1].trim();
+                    } else if (clean.includes(',')) {
+                        const parts = clean.split(',');
+                        title = parts[0].replace(/^"|"$/g, '').trim();
+                        urlPart = parts[1].replace(/^"|"$/g, '').trim();
+                    }
+                    const vidId = extractYouTubeId(urlPart);
+                    if (vidId) {
+                        parsed.push({ title: title || `Video ${parsed.length + 1}`, id: vidId });
+                    }
+                });
+
+                if (parsed.length === 0) {
+                    uploadStatus.className = "text-sm font-bold text-red-400";
+                    uploadStatus.textContent = "No valid YouTube links or IDs found in that file.";
+                    uploadStatus.classList.remove('hidden');
+                    return;
+                }
+
+                const newName = newPlaylistNameInput.value.trim() || file.name.replace(/\.(txt|csv)$/i, '');
+                savedPlaylists[newName] = parsed;
+                activePlaylistName = newName;
+                playlist = parsed;
+                localStorage.setItem('cvi_playlists', JSON.stringify(savedPlaylists));
+                localStorage.setItem('cvi_active_playlist', activePlaylistName);
+                currentIndex = 0;
+                refreshPlaylistDropdown();
+                newPlaylistNameInput.value = '';
+                playlistFileInput.value = '';
+                uploadStatus.className = "text-sm font-bold text-green-400";
+                uploadStatus.textContent = `Saved "${newName}" with ${parsed.length} videos!`;
+                uploadStatus.classList.remove('hidden');
+            };
+            reader.readAsText(file);
+        });
+
+        openSettingsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isSettingsOpen = true;
+            loadVoices();
+            refreshPlaylistDropdown();
+            uploadStatus.classList.add('hidden');
+            settingsModal.classList.remove('hidden');
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            isSettingsOpen = false;
+            settingsModal.classList.add('hidden');
+            if (hasStarted && !isPlaybackMode) {
+                updateMenu();
+            }
+        });
+
+        refreshPlaylistDropdown();
 
         // --- MENU LOGIC ---
         function updateMenu() {
+            if (!playlist || playlist.length === 0) return;
             const item = playlist[currentIndex];
             videoTitle.textContent = item.title;
             itemCounter.textContent = `${currentIndex + 1} of ${playlist.length}`;
             audioHint.textContent = "Switch 1: Next | Switch 2: Choose";
             cardContainer.classList.add('focus-ring');
-            speak(`${item.title}`);
+            speak(`${item.title}`, 'scan');
         }
 
         function scanNext() {
@@ -167,7 +457,7 @@
                 currentIndex = (currentIndex + 1) % playlist.length;
                 updateMenu();
             } else {
-                controlIndex = (controlIndex + 1) % 3;
+                controlIndex = (controlIndex + 1) % controlButtons.length;
                 updatePlaybackControls();
             }
         }
@@ -180,7 +470,7 @@
             }
             if (!isPlaybackMode) {
                 const item = playlist[currentIndex];
-                speak(`You chose: ${item.title}. Starting video now.`, () => {
+                speak(`You chose: ${item.title}. Starting video now.`, 'select', () => {
                     startPlayback(item);
                 });
             } else {
@@ -195,7 +485,6 @@
             playbackView.classList.remove('hidden');
             controlIndex = 0;
             videoIframe.src = `https://www.youtube.com/embed/${item.id}?autoplay=1&enablejsapi=1&rel=0&controls=1`;
-            isVideoPlaying = true;
             updatePlaybackControls();
         }
 
@@ -204,13 +493,13 @@
                 if (index === controlIndex) {
                     btn.classList.add('focus-ring', 'bg-red-950', 'text-yellow-300');
                     btn.style.borderColor = "#FF0000";
-                    const actionName = btn.getAttribute('id-control');
+                    const actionName = btn.getAttribute('data-control');
                     if (actionName === 'pause') {
-                        speak("Control choice: Pause or Play video.");
+                        speak("Pause", 'scan');
+                    } else if (actionName === 'play') {
+                        speak("Play", 'scan');
                     } else if (actionName === 'back') {
-                        speak("Control choice: Go back to video list.");
-                    } else if (actionName === 'continue') {
-                        speak("Control choice: Continue watching.");
+                        speak("Go back to video list", 'scan');
                     }
                 } else {
                     btn.classList.remove('focus-ring', 'bg-red-950', 'text-yellow-300');
@@ -220,27 +509,18 @@
         }
 
         function executeControlAction() {
-            const currentAction = controlButtons[controlIndex].getAttribute('id-control');
+            const currentAction = controlButtons[controlIndex].getAttribute('data-control');
             if (currentAction === 'pause') {
-                if (isVideoPlaying) {
-                    speak("Pausing video", () => {
-                        videoIframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
-                        isVideoPlaying = false;
-                    });
-                } else {
-                    speak("Playing video", () => {
-                        videoIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                        isVideoPlaying = true;
-                    });
-                }
-            } else if (currentAction === 'back') {
-                speak("Returning to video list", () => {
-                    exitPlayback();
+                speak("Pausing video", 'select', () => {
+                    videoIframe.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
                 });
-            } else if (currentAction === 'continue') {
-                speak("Continuing video", () => {
+            } else if (currentAction === 'play') {
+                speak("Playing video", 'select', () => {
                     videoIframe.contentWindow.postMessage('{"event":"command","func":"playVideo","args":""}', '*');
-                    isVideoPlaying = true;
+                });
+            } else if (currentAction === 'back') {
+                speak("Returning to video list", 'select', () => {
+                    exitPlayback();
                 });
             }
         }
@@ -255,6 +535,7 @@
 
         // --- SWITCH INTERFACE KEYBOARD MAPPING ---
         window.addEventListener('keydown', (e) => {
+            if (isSettingsOpen) return;
             if (e.code === 'Space' || e.code === 'Tab' || e.code === 'ArrowRight' || e.key === '1') {
                 e.preventDefault();
                 scanNext();
@@ -264,12 +545,13 @@
             }
         });
 
-        window.addEventListener('click', () => {
+        window.addEventListener('click', (e) => {
+            if (isSettingsOpen || e.target.closest('#open-settings-btn') || e.target.closest('#settings-modal')) return;
             if (!hasStarted) {
                 hasStarted = true;
                 updateMenu();
             }
-        }, { once: true });
+        });
     </script>
 </body>
 </html>
