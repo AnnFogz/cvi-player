@@ -687,8 +687,8 @@
             if (!hasStarted) {
                 hasStarted = true;
                 updateMenu();
-            } else if (!isVideoPlaying && e.target.closest('#menu-container')) {
-                selectCurrentItem();
+          } else if (!isPlaybackMode) {
+                makeSelection();
             }
         });
       // --- DIRECT TOUCH / CLICK SUPPORT FOR PLAYBACK BUTTONS ---
