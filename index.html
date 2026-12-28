@@ -69,15 +69,19 @@
             </div>
 
             <!-- Playback Control Bar (Auditory Scanning Area) -->
+           <!-- Playback Control Bar (Switches + Direct Touch/Click + Custom Symbols) -->
             <div id="controls-container" class="mt-4 grid grid-cols-3 gap-6 p-4 bg-zinc-900 border-4 border-yellow-500 rounded-2xl">
-                <button data-control="pause" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-2xl md:text-3xl font-black uppercase">
-                    PAUSE
+                <button data-control="pause" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 p-4 md:p-6 rounded-xl text-xl md:text-3xl font-black uppercase flex flex-col items-center justify-center gap-2 cursor-pointer">
+                    <img src="pause.jpeg" alt="Pause" class="w-16 h-16 md:w-24 md:h-24 object-contain">
+                    <span>PAUSE</span>
                 </button>
-                <button data-control="play" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-2xl md:text-3xl font-black uppercase">
-                    PLAY
+                <button data-control="play" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 p-4 md:p-6 rounded-xl text-xl md:text-3xl font-black uppercase flex flex-col items-center justify-center gap-2 cursor-pointer">
+                    <img src="play.jpeg" alt="Play" class="w-16 h-16 md:w-24 md:h-24 object-contain">
+                    <span>PLAY</span>
                 </button>
-                <button data-control="back" class="control-btn bg-black border-4 border-yellow-400 text-yellow-400 p-6 rounded-xl text-2xl md:text-3xl font-black uppercase">
-                    GO BACK TO LIST
+                <button data-control="back" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 p-4 md:p-6 rounded-xl text-xl md:text-3xl font-black uppercase flex flex-col items-center justify-center gap-2 cursor-pointer">
+                    <img src="back.jpeg" alt="Go Back" class="w-16 h-16 md:w-24 md:h-24 object-contain">
+                    <span>GO BACK TO LIST</span>
                 </button>
             </div>
         </div>
