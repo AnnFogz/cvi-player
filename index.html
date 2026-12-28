@@ -682,13 +682,17 @@
             }
         });
 
-      window.addEventListener('click', (e) => {
+     window.addEventListener('click', (e) => {
             if (isSettingsOpen || e.target.closest('#open-settings')) return;
             if (!hasStarted) {
                 hasStarted = true;
                 updateMenu();
-          } else if (!isPlaybackMode) {
-                makeSelection();
+            } else if (!isPlaybackMode) {
+                if (e.clientX < window.innerWidth / 2) {
+                    scanNext();
+                } else {
+                    makeSelection();
+                }
             }
         });
       // --- DIRECT TOUCH / CLICK SUPPORT FOR PLAYBACK BUTTONS ---
