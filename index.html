@@ -682,11 +682,13 @@
             }
         });
 
-        window.addEventListener('click', (e) => {
-            if (isSettingsOpen || e.target.closest('#open-settings-btn') || e.target.closest('#settings-modal')) return;
+      window.addEventListener('click', (e) => {
+            if (isSettingsOpen || e.target.closest('#open-settings')) return;
             if (!hasStarted) {
                 hasStarted = true;
                 updateMenu();
+            } else if (!isVideoPlaying && e.target.closest('#menu-container')) {
+                selectCurrentItem();
             }
         });
       // --- DIRECT TOUCH / CLICK SUPPORT FOR PLAYBACK BUTTONS ---
