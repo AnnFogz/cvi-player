@@ -64,24 +64,25 @@
         <!-- PLAYBACK VIEW -->
         <div id="playback-view" class="hidden w-full h-full flex flex-col justify-between py-4 min-h-0">
             <!-- Video Container -->
-            <div class="flex-1 flex items-center justify-center bg-zinc-950 rounded-2xl overflow-hidden border-4 border-yellow-500 max-h-[60vh] relative">
+            <div class="flex-1 flex items-center justify-center bg-zinc-950 rounded-2xl overflow-hidden border-4 border-yellow-500 max-h-[75vh] relative">
                 <div id="youtube-player" class="w-full h-full"></div>
             </div>
 
             <!-- Playback Control Bar (Auditory Scanning Area) -->
            <!-- Playback Control Bar (Switches + Direct Touch/Click + Custom Symbols) -->
-            <div id="controls-container" class="mt-4 grid grid-cols-3 gap-6 p-4 bg-zinc-900 border-4 border-yellow-500 rounded-2xl">
-                <button data-control="pause" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 p-4 md:p-6 rounded-xl text-xl md:text-3xl font-black uppercase flex flex-col items-center justify-center gap-2 cursor-pointer">
-                    <img src="pause.jpeg" alt="Pause" class="w-16 h-16 md:w-24 md:h-24 object-contain">
-                    <span>PAUSE</span>
+            <!-- Playback Control Bar (Compact: Large Symbols + Small Labels) -->
+            <div id="controls-container" class="mt-2 grid grid-cols-3 gap-3 p-2 bg-zinc-900 border-4 border-yellow-500 rounded-2xl shrink-0">
+                <button data-control="pause" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 py-2 px-3 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <img src="pause.jpeg" alt="Pause" class="w-12 h-12 md:w-14 md:h-14 object-contain">
+                    <span class="text-xs md:text-sm font-black uppercase tracking-wide">PAUSE</span>
                 </button>
-                <button data-control="play" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 p-4 md:p-6 rounded-xl text-xl md:text-3xl font-black uppercase flex flex-col items-center justify-center gap-2 cursor-pointer">
-                    <img src="play.jpeg" alt="Play" class="w-16 h-16 md:w-24 md:h-24 object-contain">
-                    <span>PLAY</span>
+                <button data-control="play" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 py-2 px-3 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <img src="play.jpeg" alt="Play" class="w-12 h-12 md:w-14 md:h-14 object-contain">
+                    <span class="text-xs md:text-sm font-black uppercase tracking-wide">PLAY</span>
                 </button>
-                <button data-control="back" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 p-4 md:p-6 rounded-xl text-xl md:text-3xl font-black uppercase flex flex-col items-center justify-center gap-2 cursor-pointer">
-                    <img src="back.jpeg" alt="Go Back" class="w-16 h-16 md:w-24 md:h-24 object-contain">
-                    <span>GO BACK TO LIST</span>
+                <button data-control="back" class="control-btn bg-black hover:bg-zinc-800 active:scale-95 transition border-4 border-yellow-400 text-yellow-400 py-2 px-3 rounded-xl flex flex-col items-center justify-center gap-1 cursor-pointer">
+                    <img src="back.jpeg" alt="Go Back" class="w-12 h-12 md:w-14 md:h-14 object-contain">
+                    <span class="text-xs md:text-sm font-black uppercase tracking-wide">GO BACK</span>
                 </button>
             </div>
         </div>
