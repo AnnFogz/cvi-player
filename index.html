@@ -689,6 +689,16 @@
                 updateMenu();
             }
         });
+      // --- DIRECT TOUCH / CLICK SUPPORT FOR PLAYBACK BUTTONS ---
+        controlButtons.forEach((btn, index) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!hasStarted) hasStarted = true;
+                controlIndex = index;
+                updatePlaybackControls(false);
+                executeControlAction();
+            });
+        });  
     </script>
 </body>
 </html>
