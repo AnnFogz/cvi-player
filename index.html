@@ -296,11 +296,22 @@
                 restoreVoicesBtn.classList.add('hidden');
             }
 
-            const usVoices = availableVoices.filter(v => v.lang === 'en-US' || v.lang === 'en_US');
+           // Keep only natural US English voices and remove novelty/robotic voices
+            const BANNED_VOICES = [
+                'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos',
+                'deranged', 'fred', 'good news', 'hysterical', 'jester', 'organ',
+                'pipe organ', 'princess', 'ralph', 'superstar', 'trinoids', 'whisper',
+                'wobble', 'zarvox', 'eloquence', 'grandma', 'grandpa', 'rocko',
+                'sandy', 'shelley', 'eddy', 'flo', 'reed'
+            ];
+
+            const usVoices = availableVoices.filter(v => {
+                const name = v.name.toLowerCase();
+                return v.lang === 'en-US' && !BANNED_VOICES.some(bad => name.includes(bad));
+            });
             const baseVoices = usVoices.length > 0
                 ? usVoices
                 : availableVoices.filter(v => v.lang.startsWith('en'));
-
             const femaleHints = ['samantha', 'ava', 'allison', 'susan', 'victoria', 'zira', 'nicky', 'karen', 'moira', 'tessa', 'female'];
             const maleHints = ['aaron', 'alex', 'daniel', 'fred', 'evan', 'nathan', 'tom', 'david', 'mark', 'male'];
 
