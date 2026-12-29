@@ -682,7 +682,9 @@
             }
         });
 
-     window.addEventListener('click', (e) => {
+    document.body.style.cursor = 'pointer';
+     document.body.addEventListener('click', (e) => {
+        
             if (isSettingsOpen || e.target.closest('#open-settings')) return;
             if (!hasStarted) {
                 hasStarted = true;
