@@ -59,8 +59,8 @@
                     Tap anywhere once to turn on audio, then press Switch 1
                 </p>
             </div>
-        </div>
-
+    <div id="grid-container" class="hidden grid gap-4 w-full"></div>
+</div>
         <!-- PLAYBACK VIEW -->
         <div id="playback-view" class="hidden w-full h-full flex flex-col justify-between py-4 min-h-0">
             <!-- Video Container -->
@@ -104,7 +104,16 @@
                 </button>
             </div>
 
-            <!-- VOICE SETTINGS -->
+           <!-- DISPLAY LAYOUT SETTINGS -->
+<section class="space-y-3 border-b-2 border-zinc-800 pb-6 mb-6">
+    <h3 class="text-xl font-bold text-white uppercase">Home Screen Layout</h3>
+    <select id="layout-mode-select" class="w-full bg-zinc-900 border-2 border-yellow-400 text-white p-3 rounded-xl text-lg font-bold">
+        <option value="1">1 Button (Scanning Mode)</option>
+        <option value="4">4 Buttons (2 × 2 Grid)</option>
+        <option value="8">8 Buttons (4 × 2 Grid)</option>
+        <option value="16">16 Buttons (4 × 4 Grid)</option>
+    </select>
+</section> <!-- VOICE SETTINGS -->
             <section class="space-y-4">
                 <div class="flex justify-between items-center border-b border-zinc-700 pb-1">
                     <h3 class="text-xl font-bold text-white uppercase">1. Voices</h3>
@@ -216,6 +225,9 @@
         const headerText = document.getElementById('header-text');
         const cardContainer = document.getElementById('card-container');
         const videoTitle = document.getElementById('video-title');
+        const gridContainer = document.getElementById('grid-container');
+const layoutModeSelect = document.getElementById('layout-mode-select');
+let layoutMode = localStorage.getItem('cvi_layout_mode') || '1';
         const itemCounter = document.getElementById('item-counter');
         const audioHint = document.getElementById('audio-hint');
         const controlButtons = document.querySelectorAll('.control-btn');
@@ -566,9 +578,66 @@ if (chosenVoice) utterance.voice = chosenVoice;
         });
 
         refreshPlaylistDropdown();
-
+// --- LAYOUT MODE SETTINGS ---
+        if (layoutModeSelect) {
+            layoutModeSelect.value = layoutMode;
+            layoutModeSelect.addEventListener('change', (e) => {
+                layoutMode = e.target.value;
+                localStorage.setItem('cvi_layout_mode', layoutMode);
+                if (hasStarted && !isPlaybackMode) updateMenu();
+            });
+        }
         // --- MENU LOGIC ---
         function updateMenu() {
+            if (layoutMode !== '1' && playlist && playlist.length > 0 && gridContainer) {
+                cardContainer.classList.add('hidden');
+                gridContainer.classList.remove('hidden');
+
+                // Set grid columns: 4 -> 2x2, 8 -> 4x2, 16 -> 4x4
+                const colsClass = layoutMode === '4' ? 'grid-cols-2' : 'grid-cols-4';
+                gridContainer.className = `grid ${colsClass} gap-4 w-full`;
+                gridContainer.innerHTML = '';
+
+                const maxItems = parseInt(layoutMode, 10);
+                const itemsToShow = playlist.slice(0, maxItems);
+
+                itemsToShow.forEach((item, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'bg-zinc-900 border-4 border-yellow-400 rounded-2xl overflow-hidden flex flex-col items-center p-2 active:scale-95 transition';
+                    
+                    // Automatically pull YouTube thumbnail if video ID exists
+                    const vidId = item.videoId || item.id || '';
+                    const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : '';
+
+                    if (thumbUrl) {
+                        const img = document.createElement('img');
+                        img.src = thumbUrl;
+                        img.alt = item.title || 'Video';
+                        img.className = 'w-full aspect-video object-cover rounded-xl mb-2';
+                        btn.appendChild(img);
+                    }
+
+                    const label = document.createElement('span');
+                    label.className = 'text-white font-bold text-sm md:text-lg text-center line-clamp-2';
+                    label.textContent = item.title || `Video ${index + 1}`;
+                    btn.appendChild(label);
+
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        currentIndex = index;
+                        if (typeof makeSelection === 'function') {
+                            makeSelection();
+                        }
+                    });
+
+                    gridContainer.appendChild(btn);
+                });
+                return;
+            } else if (gridContainer) {
+                gridContainer.classList.add('hidden');
+                cardContainer.classList.remove('hidden');
+            }
+            
             if (!playlist || playlist.length === 0) {
                 videoTitle.textContent = "No Videos Yet";
                 itemCounter.textContent = "0 of 0";
