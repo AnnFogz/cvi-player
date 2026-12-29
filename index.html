@@ -433,9 +433,12 @@
                 isKid = true;
             }
 
-            const chosenVoice = availableVoices.find(v => v.name === voiceName);
-            if (chosenVoice) utterance.voice = chosenVoice;
-
+            const liveVoices = window.speechSynthesis.getVoices();
+const chosenVoice = liveVoices.find(v => v.name === voiceName)
+    || liveVoices.find(v => v.name.toLowerCase().includes('samantha') && v.lang === 'en-US')
+    || liveVoices[0];
+if (chosenVoice) utterance.voice = chosenVoice;
+           
             utterance.rate = mode === 'select' ? 0.95 : 0.9;
             utterance.pitch = isKid ? 1.45 : (mode === 'select' ? 1.1 : 0.95);
 
