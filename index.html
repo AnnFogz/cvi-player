@@ -51,7 +51,8 @@
                 Switch 1: Next | Switch 2: Choose
             </p>
             <div id="card-container" class="bg-black border-4 border-yellow-400 rounded-3xl p-8 md:p-14 transition-all duration-300">
-                <div class="text-yellow-400 text-6xl md:text-8xl mb-6">🔊</div>
+               <div id="single-fallback-icon" class="text-yellow-400 text-6xl md:text-8xl mb-6">🔊</div>
+<img id="single-thumbnail" src="" alt="" class="hidden w-full max-w-md aspect-video object-cover rounded-2xl border-4 border-yellow-400 mx-auto mb-6">
                 <h2 id="video-title" class="text-4xl md:text-6xl font-black leading-tight text-white">
                     Tap Screen to Start
                 </h2>
@@ -647,6 +648,22 @@ if (chosenVoice) utterance.voice = chosenVoice;
             }
             const item = playlist[currentIndex];
             videoTitle.textContent = item.title;
+            // Show YouTube thumbnail in single-button scanning mode
+            const singleThumb = document.getElementById('single-thumbnail');
+            const singleFallback = document.getElementById('single-fallback-icon');
+            if (singleThumb && singleFallback) {
+                const rawVid = item.videoId || item.youtubeId || item.id || item.url || item.link || '';
+                const ytMatch = String(rawVid).match(/(?:v=|youtu\.be\/|embed\/|^)([a-zA-Z0-9_-]{11})(?:[&?#]|$)/);
+                const vidId = ytMatch ? ytMatch[1] : '';
+                if (vidId) {
+                    singleThumb.src = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
+                    singleThumb.classList.remove('hidden');
+                    singleFallback.classList.add('hidden');
+                } else {
+                    singleThumb.classList.add('hidden');
+                    singleFallback.classList.remove('hidden');
+                }
+            }
             itemCounter.textContent = `${currentIndex + 1} of ${playlist.length}`;
             audioHint.textContent = "Switch 1: Next | Switch 2: Choose";
             cardContainer.classList.add('focus-ring');
