@@ -582,13 +582,14 @@ if (chosenVoice) utterance.voice = chosenVoice;
         if (settingsModal) {
             settingsModal.addEventListener('click', (e) => e.stopPropagation());
         }
-        
+      let currentPage = 0;  
 // --- LAYOUT MODE SETTINGS ---
         if (layoutModeSelect) {
             layoutModeSelect.value = layoutMode;
             layoutModeSelect.addEventListener('change', (e) => {
               e.stopPropagation();  
                 layoutMode = e.target.value;
+                currentPage = 0;
                 localStorage.setItem('cvi_layout_mode', layoutMode);
                 if (hasStarted && !isPlaybackMode) updateMenu();
             });
@@ -603,14 +604,24 @@ if (chosenVoice) utterance.voice = chosenVoice;
                 const colsClass = layoutMode === '4' ? 'grid-cols-2' : 'grid-cols-4';
                 gridContainer.className = `grid ${colsClass} gap-4 w-full`;
                 gridContainer.innerHTML = '';
+const maxItems = parseInt(layoutMode, 10);
+                const totalPages = Math.ceil(playlist.length / maxItems);
+                if (currentPage >= totalPages) currentPage = Math.max(0, totalPages - 1);
+                if (currentPage < 0) currentPage = 0;
 
-                const maxItems = parseInt(layoutMode, 10);
-                const itemsToShow = playlist.slice(0, maxItems);
+                const startIndex = currentPage * maxItems;
+                const itemsToShow = playlist.slice(startIndex, startIndex + maxItems);
 
                 itemsToShow.forEach((item, index) => {
+                    const realIndex = startIndex + index;
+                    const isFocused = realIndex === currentIndex;
                     const btn = document.createElement('button');
-                    btn.className = 'bg-zinc-900 border-4 border-yellow-400 rounded-2xl overflow-hidden flex flex-col items-center p-2 active:scale-95 transition';
-                    
+                    btn.className = `bg-zinc-900 border-4 rounded-2xl p-2 md:p-3 flex flex-col items-center justify-center transition-transform duration-200 ${
+                        isFocused
+                            ? 'border-white scale-105 z-10 ring-4 ring-yellow-400'
+                            : 'border-yellow-400'
+                    }`;
+
                     // Automatically pull YouTube thumbnail if video ID exists
                     const vidId = item.videoId || item.id || '';
                     const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : '';
@@ -624,13 +635,13 @@ if (chosenVoice) utterance.voice = chosenVoice;
                     }
 
                     const label = document.createElement('span');
-                    label.className = 'text-white font-bold text-sm md:text-lg text-center line-clamp-2';
-                    label.textContent = item.title || `Video ${index + 1}`;
+                    label.className = 'text-white font-bold text-sm md:text-lg text-center leading-tight';
+                    label.textContent = item.title || `Video ${realIndex + 1}`;
                     btn.appendChild(label);
 
                     btn.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        currentIndex = index;
+                        currentIndex = realIndex;
                         if (typeof makeSelection === 'function') {
                             makeSelection();
                         }
@@ -638,6 +649,59 @@ if (chosenVoice) utterance.voice = chosenVoice;
 
                     gridContainer.appendChild(btn);
                 });
+
+                // Add Previous / Next Page bar if there are more videos than fit on one page
+                if (totalPages > 1) {
+                    const navRow = document.createElement('div');
+                    navRow.className = 'col-span-full flex items-center justify-between gap-4 pt-3 pb-2';
+
+                    const prevBtn = document.createElement('button');
+                    prevBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg md:text-2xl uppercase ${
+                        currentPage > 0
+                            ? 'bg-zinc-900 border-yellow-400 text-yellow-400'
+                            : 'bg-zinc-950 border-zinc-700 text-zinc-600'
+                    }`;
+                    prevBtn.textContent = '◀ Previous Page';
+                    prevBtn.disabled = currentPage === 0;
+                    prevBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (currentPage > 0) {
+                            currentPage--;
+                            currentIndex = currentPage * maxItems;
+                            if (typeof speak === 'function') speak('Previous page');
+                            updateMenu();
+                        }
+                    });
+
+                    const pageLabel = document.createElement('span');
+                    pageLabel.className = 'text-yellow-300 font-bold text-base md:text-xl whitespace-nowrap';
+                    pageLabel.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+
+                    const nextBtn = document.createElement('button');
+                    nextBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg md:text-2xl uppercase ${
+                        currentPage < totalPages - 1
+                            ? 'bg-zinc-900 border-yellow-400 text-yellow-400'
+                            : 'bg-zinc-950 border-zinc-700 text-zinc-600'
+                    }`;
+                    nextBtn.textContent = 'Next Page ▶';
+                    nextBtn.disabled = currentPage >= totalPages - 1;
+                    nextBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (currentPage < totalPages - 1) {
+                            currentPage++;
+                            currentIndex = currentPage * maxItems;
+                            if (typeof speak === 'function') speak('Next page');
+                            updateMenu();
+                        }
+                    });
+
+                    navRow.appendChild(prevBtn);
+                    navRow.appendChild(pageLabel);
+                    navRow.appendChild(nextBtn);
+                    gridContainer.appendChild(navRow);
+                }
+
+                return;
                 return;
             } else if (gridContainer) {
                 gridContainer.classList.add('hidden');
