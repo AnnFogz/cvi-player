@@ -652,7 +652,10 @@ const maxItems = parseInt(layoutMode, 10);
                             makeSelection();
                         }
                     });
-
+const isFocused = (gridScanIndex >= 0 && realIndex === currentIndex && gridScanIndex < itemsToShow.length);
+btn.style.transition = 'transform 0.2s ease';
+btn.style.transform = isFocused ? 'scale(1.08)' : 'scale(1)';
+btn.style.zIndex = isFocused ? '10' : '1';
                     gridContainer.appendChild(btn);
                 });
 
@@ -670,6 +673,8 @@ prevBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg tr
             : 'bg-zinc-900 border-yellow-400 text-yellow-400')
         : 'bg-zinc-950 border-zinc-700 text-zinc-600'
 }`;
+                    prevBtn.style.transition = 'transform 0.2s ease';
+prevBtn.style.transform = isPrevFocused ? 'scale(1.08)' : 'scale(1)';
                     prevBtn.textContent = '◀ Previous Page';
                     prevBtn.disabled = currentPage === 0;
                     prevBtn.addEventListener('click', (e) => {
@@ -695,7 +700,8 @@ nextBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg tr
             : 'bg-zinc-900 border-yellow-400 text-yellow-400')
         : 'bg-zinc-950 border-zinc-700 text-zinc-600'
 }`;
-                        
+nextBtn.style.transition = 'transform 0.2s ease';
+nextBtn.style.transform = isNextFocused ? 'scale(1.08)' : 'scale(1)';                        
                     nextBtn.textContent = 'Next Page ▶';
                     nextBtn.disabled = currentPage >= totalPages - 1;
                     nextBtn.addEventListener('click', (e) => {
