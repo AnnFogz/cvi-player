@@ -582,11 +582,7 @@ if (chosenVoice) utterance.voice = chosenVoice;
         if (settingsModal) {
             settingsModal.addEventListener('click', (e) => e.stopPropagation());
         }
-        if (closeSettingsBtn) {
-            closeSettingsBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                settingsModal.classList.add('hidden');
-            });
+        
 // --- LAYOUT MODE SETTINGS ---
         if (layoutModeSelect) {
             layoutModeSelect.value = layoutMode;
