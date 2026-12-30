@@ -600,9 +600,10 @@ if (chosenVoice) utterance.voice = chosenVoice;
                 cardContainer.classList.add('hidden');
                 gridContainer.classList.remove('hidden');
 
-                // Set grid columns: 4 -> 2x2, 8 -> 4x2, 16 -> 4x4
-                const colsClass = layoutMode === '4' ? 'grid-cols-2' : 'grid-cols-4';
-                gridContainer.className = `grid ${colsClass} gap-4 w-full`;
+               // Set grid columns: responsive 2-col on narrow iPhone portrait, 4-col on landscape/tablet/desktop
+const colsClass = layoutMode === '4' ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-4';
+const gapClass = layoutMode === '16' ? 'gap-2' : 'gap-4';
+gridContainer.className = `grid ${colsClass} ${gapClass} w-full`;
                 gridContainer.innerHTML = '';
 const maxItems = parseInt(layoutMode, 10);
                 const totalPages = Math.ceil(playlist.length / maxItems);
@@ -616,7 +617,7 @@ const maxItems = parseInt(layoutMode, 10);
                     const realIndex = startIndex + index;
                     const isFocused = realIndex === currentIndex;
                     const btn = document.createElement('button');
-                    btn.className = `bg-zinc-900 border-4 rounded-2xl p-2 md:p-3 flex flex-col items-center justify-center transition-transform duration-200 ${
+                    btn.className = `bg-zinc-900 border-4 rounded-2xl ${layoutMode === '16' ? 'p-1.5' : 'p-2 md:p-3'} flex flex-col items-center justify-center transition-transform duration-200 ${
                         isFocused
                             ? 'border-white scale-105 z-10 ring-4 ring-yellow-400'
                             : 'border-yellow-400'
@@ -630,12 +631,16 @@ const maxItems = parseInt(layoutMode, 10);
                         const img = document.createElement('img');
                         img.src = thumbUrl;
                         img.alt = item.title || 'Video';
-                        img.className = 'w-full aspect-video object-cover rounded-xl mb-2';
+                        img.className = layoutMode === '16'
+    ? 'w-full h-12 md:h-16 object-cover rounded-lg mb-1'
+    : 'w-full aspect-video object-cover rounded-xl mb-2';
                         btn.appendChild(img);
                     }
 
                     const label = document.createElement('span');
-                    label.className = 'text-white font-bold text-sm md:text-lg text-center leading-tight';
+                    label.className = layoutMode === '16'
+    ? 'text-white font-bold text-xs text-center leading-tight line-clamp-1'
+    : 'text-white font-bold text-sm md:text-lg text-center leading-tight';
                     label.textContent = item.title || `Video ${realIndex + 1}`;
                     btn.appendChild(label);
 
