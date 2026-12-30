@@ -43,7 +43,7 @@
     </header>
 
     <!-- Main Dynamic Content Area -->
-    <main class="flex-1 flex flex-col justify-center items-center text-center px-4 relative min-h-0">
+        <main class="flex-1 flex flex-col justify-start items-center text-center px-4 py-4 overflow-y-auto min-h-0">
         
         <!-- MENU VIEW -->
         <div id="menu-view" class="w-full max-w-4xl space-y-8">
@@ -578,10 +578,20 @@ if (chosenVoice) utterance.voice = chosenVoice;
         });
 
         refreshPlaylistDropdown();
+
+        if (settingsModal) {
+            settingsModal.addEventListener('click', (e) => e.stopPropagation());
+        }
+        if (closeSettingsBtn) {
+            closeSettingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                settingsModal.classList.add('hidden');
+            });
 // --- LAYOUT MODE SETTINGS ---
         if (layoutModeSelect) {
             layoutModeSelect.value = layoutMode;
             layoutModeSelect.addEventListener('change', (e) => {
+              e.stopPropagation();  
                 layoutMode = e.target.value;
                 localStorage.setItem('cvi_layout_mode', layoutMode);
                 if (hasStarted && !isPlaybackMode) updateMenu();
