@@ -582,7 +582,8 @@ if (chosenVoice) utterance.voice = chosenVoice;
         if (settingsModal) {
             settingsModal.addEventListener('click', (e) => e.stopPropagation());
         }
-      let currentPage = 0;  
+      let currentPage = 0; 
+       let gridScanIndex = -1; // -1 = nothing zoomed until first Switch 1 press 
 // --- LAYOUT MODE SETTINGS ---
         if (layoutModeSelect) {
             layoutModeSelect.value = layoutMode;
@@ -843,16 +844,76 @@ const maxItems = parseInt(layoutMode, 10);
             menuView.classList.remove('hidden');
             updateMenu();
         }
+function getGridScanTargets() {
+            const maxItems = parseInt(layoutMode, 10);
+            const totalPages = Math.ceil(playlist.length / maxItems);
+            const startIndex = currentPage * maxItems;
+            const itemsOnPage = playlist.slice(startIndex, startIndex + maxItems);
+            const targets = [];
 
+            itemsOnPage.forEach((item, idx) => {
+                targets.push({ type: 'item', realIndex: startIndex + idx, label: item.title || `Video ${startIndex + idx + 1}` });
+            });
+            if (totalPages > 1) {
+                if (currentPage > 0) targets.push({ type: 'prev', label: 'Previous page' });
+                if (currentPage < totalPages - 1) targets.push({ type: 'next', label: 'Next page' });
+            }
+            return { targets, maxItems, totalPages };
+        }
+
+        function handleGridOrSingleScan() {
+            if (layoutMode === '1' || isPlaybackMode || !playlist || playlist.length === 0) {
+                scanNext();
+                return;
+            }
+            const { targets } = getGridScanTargets();
+            if (targets.length === 0) return;
+
+            gridScanIndex = (gridScanIndex + 1) % targets.length;
+            const current = targets[gridScanIndex];
+            if (current.type === 'item') {
+                currentIndex = current.realIndex;
+            }
+            updateMenu();
+            if (typeof speak === 'function') speak(current.label);
+        }
+
+        function handleGridOrSingleSelect() {
+            if (layoutMode === '1' || isPlaybackMode || !playlist || playlist.length === 0) {
+                makeSelection();
+                return;
+            }
+            if (gridScanIndex < 0) return; // Nothing highlighted yet
+            const { targets, maxItems } = getGridScanTargets();
+            const current = targets[gridScanIndex];
+            if (!current) return;
+
+            if (current.type === 'item') {
+                currentIndex = current.realIndex;
+                makeSelection();
+            } else if (current.type === 'prev') {
+                currentPage--;
+                currentIndex = currentPage * maxItems;
+                gridScanIndex = -1;
+                updateMenu();
+                if (typeof speak === 'function') speak('Previous page');
+            } else if (current.type === 'next') {
+                currentPage++;
+                currentIndex = currentPage * maxItems;
+                gridScanIndex = -1;
+                updateMenu();
+                if (typeof speak === 'function') speak('Next page');
+            }
+        }
         // --- SWITCH INTERFACE KEYBOARD MAPPING ---
         window.addEventListener('keydown', (e) => {
             if (isSettingsOpen) return;
             if (e.code === 'Space' || e.code === 'Tab' || e.code === 'ArrowRight' || e.key === '1') {
                 e.preventDefault();
-                scanNext();
+                handleGridOrSingleScan();
             } else if (e.code === 'Enter' || e.code === 'ArrowLeft' || e.key === '2') {
                 e.preventDefault();
-                makeSelection();
+                handleGridOrSingleSelect();
             }
         });
 
