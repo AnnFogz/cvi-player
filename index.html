@@ -662,11 +662,14 @@ const maxItems = parseInt(layoutMode, 10);
                     navRow.className = 'col-span-full flex items-center justify-between gap-4 pt-3 pb-2';
 
                     const prevBtn = document.createElement('button');
-                    prevBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg md:text-2xl uppercase ${
-                        currentPage > 0
-                            ? 'bg-zinc-900 border-yellow-400 text-yellow-400'
-                            : 'bg-zinc-950 border-zinc-700 text-zinc-600'
-                    }`;
+                   const isPrevFocused = (currentPage > 0 && gridScanIndex === itemsToShow.length);
+prevBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg transition-all duration-200 ${
+    currentPage > 0
+        ? (isPrevFocused
+            ? 'bg-yellow-400 border-white text-black scale-105 ring-4 ring-yellow-300 z-10 shadow-2xl'
+            : 'bg-zinc-900 border-yellow-400 text-yellow-400')
+        : 'bg-zinc-950 border-zinc-700 text-zinc-600'
+}`;
                     prevBtn.textContent = '◀ Previous Page';
                     prevBtn.disabled = currentPage === 0;
                     prevBtn.addEventListener('click', (e) => {
@@ -684,11 +687,15 @@ const maxItems = parseInt(layoutMode, 10);
                     pageLabel.textContent = `Page ${currentPage + 1} of ${totalPages}`;
 
                     const nextBtn = document.createElement('button');
-                    nextBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg md:text-2xl uppercase ${
-                        currentPage < totalPages - 1
-                            ? 'bg-zinc-900 border-yellow-400 text-yellow-400'
-                            : 'bg-zinc-950 border-zinc-700 text-zinc-600'
-                    }`;
+                    const isNextFocused = (currentPage < totalPages - 1 && gridScanIndex === itemsToShow.length + (currentPage > 0 ? 1 : 0));
+nextBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg transition-all duration-200 ${
+    currentPage < totalPages - 1
+        ? (isNextFocused
+            ? 'bg-yellow-400 border-white text-black scale-105 ring-4 ring-yellow-300 z-10 shadow-2xl'
+            : 'bg-zinc-900 border-yellow-400 text-yellow-400')
+        : 'bg-zinc-950 border-zinc-700 text-zinc-600'
+}`;
+                        
                     nextBtn.textContent = 'Next Page ▶';
                     nextBtn.disabled = currentPage >= totalPages - 1;
                     nextBtn.addEventListener('click', (e) => {
