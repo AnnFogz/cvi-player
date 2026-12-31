@@ -661,66 +661,62 @@ btn.style.zIndex = isFocused ? '10' : '1';
                     gridContainer.appendChild(btn);
                 });
 
-                // Add Previous / Next Page bar if there are more videos than fit on one page
-                if (totalPages > 1) {
-                    const navRow = document.createElement('div');
-                    navRow.className = 'col-span-full flex items-center justify-between gap-4 pt-3 pb-2';
+// Add Previous / Next Page bar if there are more videos than fit on one page
+        if (totalPages > 1) {
+            const navRow = document.createElement('div');
+            navRow.className = 'col-span-full flex items-center justify-between gap-4 mt-2';
 
-                    const prevBtn = document.createElement('button');
-                   const isPrevFocused = (currentPage > 0 && gridScanIndex === itemsOnPage.length);
-prevBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg transition-all duration-200 ${
-    currentPage > 0
-        ? (isPrevFocused
-            ? 'bg-yellow-400 border-white text-black scale-105 ring-4 ring-yellow-300 z-10 shadow-2xl'
-            : 'bg-zinc-900 border-yellow-400 text-yellow-400')
-        : 'bg-zinc-950 border-zinc-700 text-zinc-600'
-}`;
-                    prevBtn.style.transition = 'transform 0.2s ease';
-prevBtn.style.transform = isPrevFocused ? 'scale(1.08)' : 'scale(1)';
-                    prevBtn.textContent = '◀ Previous Page';
-                    prevBtn.disabled = currentPage === 0;
-                    prevBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        if (currentPage > 0) {
-                            currentPage--;
-                            currentIndex = currentPage * maxItems;
-                            if (typeof speak === 'function') speak('Previous page');
-                            updateMenu();
-                        }
-                    });
+            if (currentPage > 0) {
+                const prevBtn = document.createElement('button');
+                const isPrevFocused = (gridScanIndex === itemsOnPage.length);
+                prevBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg transition-all duration-200 ${
+                    isPrevFocused
+                        ? 'bg-yellow-400 border-white text-black ring-4 ring-yellow-300 z-10 shadow-2xl'
+                        : 'bg-zinc-900 border-yellow-400 text-yellow-400'
+                }`;
+                prevBtn.style.transition = 'transform 0.2s ease';
+                prevBtn.style.transform = isPrevFocused ? 'scale(1.08)' : 'scale(1)';
+                prevBtn.textContent = '◀ Previous Page';
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    currentPage--;
+                    currentIndex = currentPage * maxItems;
+                    gridScanIndex = -1;
+                    if (typeof speak === 'function') speak('Previous page');
+                    updateMenu();
+                });
+                navRow.appendChild(prevBtn);
+            }
 
-                    const pageLabel = document.createElement('span');
-                    pageLabel.className = 'text-yellow-300 font-bold text-base md:text-xl whitespace-nowrap';
-                    pageLabel.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+            const pageLabel = document.createElement('span');
+            pageLabel.className = 'text-yellow-300 font-bold text-base md:text-xl whitespace-nowrap mx-auto';
+            pageLabel.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+            navRow.appendChild(pageLabel);
 
-                    const nextBtn = document.createElement('button');
-                    const isNextFocused = (currentPage < totalPages - 1 && gridScanIndex === itemsOnPage.length + (currentPage > 0 ? 1 : 0));
-nextBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg transition-all duration-200 ${
-    currentPage < totalPages - 1
-        ? (isNextFocused
-            ? 'bg-yellow-400 border-white text-black scale-105 ring-4 ring-yellow-300 z-10 shadow-2xl'
-            : 'bg-zinc-900 border-yellow-400 text-yellow-400')
-        : 'bg-zinc-950 border-zinc-700 text-zinc-600'
-}`;
-nextBtn.style.transition = 'transform 0.2s ease';
-nextBtn.style.transform = isNextFocused ? 'scale(1.08)' : 'scale(1)';                        
-                    nextBtn.textContent = 'Next Page ▶';
-                    nextBtn.disabled = currentPage >= totalPages - 1;
-                    nextBtn.addEventListener('click', (e) => {
-                        e.stopPropagation();
-                        if (currentPage < totalPages - 1) {
-                            currentPage++;
-                            currentIndex = currentPage * maxItems;
-                            if (typeof speak === 'function') speak('Next page');
-                            updateMenu();
-                        }
-                    });
+            if (currentPage < totalPages - 1) {
+                const nextBtn = document.createElement('button');
+                const isNextFocused = (gridScanIndex === itemsOnPage.length + (currentPage > 0 ? 1 : 0));
+                nextBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg transition-all duration-200 ${
+                    isNextFocused
+                        ? 'bg-yellow-400 border-white text-black ring-4 ring-yellow-300 z-10 shadow-2xl'
+                        : 'bg-zinc-900 border-yellow-400 text-yellow-400'
+                }`;
+                nextBtn.style.transition = 'transform 0.2s ease';
+                nextBtn.style.transform = isNextFocused ? 'scale(1.08)' : 'scale(1)';
+                nextBtn.textContent = 'Next Page ▶';
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    currentPage++;
+                    currentIndex = currentPage * maxItems;
+                    gridScanIndex = -1;
+                    if (typeof speak === 'function') speak('Next page');
+                    updateMenu();
+                });
+                navRow.appendChild(nextBtn);
+            }
 
-                    navRow.appendChild(prevBtn);
-                    navRow.appendChild(pageLabel);
-                    navRow.appendChild(nextBtn);
-                    gridContainer.appendChild(navRow);
-                }
+            gridContainer.appendChild(navRow);
+        }
 
                 return;
                
