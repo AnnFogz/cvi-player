@@ -591,6 +591,8 @@ if (chosenVoice) utterance.voice = chosenVoice;
               e.stopPropagation();  
                 layoutMode = e.target.value;
                 currentPage = 0;
+                currentIndex = 0;
+gridScanIndex = -1;
                 localStorage.setItem('cvi_layout_mode', layoutMode);
                 if (hasStarted && !isPlaybackMode) updateMenu();
             });
