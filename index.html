@@ -668,7 +668,7 @@ btn.style.zIndex = isFocused ? '10' : '1';
 
             if (currentPage > 0) {
                 const prevBtn = document.createElement('button');
-                const isPrevFocused = (gridScanIndex === itemsOnPage.length);
+                const isPrevFocused = (gridScanIndex === itemsToShow.length);
                 prevBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg transition-all duration-200 ${
                     isPrevFocused
                         ? 'bg-yellow-400 border-white text-black ring-4 ring-yellow-300 z-10 shadow-2xl'
@@ -695,7 +695,7 @@ btn.style.zIndex = isFocused ? '10' : '1';
 
             if (currentPage < totalPages - 1) {
                 const nextBtn = document.createElement('button');
-                const isNextFocused = (gridScanIndex === itemsOnPage.length + (currentPage > 0 ? 1 : 0));
+                const isNextFocused = (gridScanIndex === itemsToShow.length + (currentPage > 0 ? 1 : 0));
                 nextBtn.className = `flex-1 py-4 px-6 rounded-2xl border-4 font-black text-lg transition-all duration-200 ${
                     isNextFocused
                         ? 'bg-yellow-400 border-white text-black ring-4 ring-yellow-300 z-10 shadow-2xl'
