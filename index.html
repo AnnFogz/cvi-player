@@ -880,13 +880,19 @@ function getGridScanTargets() {
             const { targets } = getGridScanTargets();
             if (targets.length === 0) return;
 
-            gridScanIndex = (gridScanIndex + 1) % targets.length;
-            const current = targets[gridScanIndex];
-            if (current.type === 'item') {
-                currentIndex = current.realIndex;
-            }
-            updateMenu();
-            if (typeof speak === 'function') speak(current.label);
+         gridScanIndex = (gridScanIndex + 1) % targets.length;
+     const current = targets[gridScanIndex];
+     if (current.type === 'item') {
+         currentIndex = current.realIndex;
+     }
+     updateMenu();
+
+     const textToSpeak = current.label
+         || (current.type === 'item' && playlist[current.realIndex] ? playlist[current.realIndex].title : '')
+         || (current.type === 'prev' ? 'Previous page' : current.type === 'next' ? 'Next page' : 'Item');
+     if (typeof speak === 'function') {
+         speak(textToSpeak);
+     }   
         }
 
         function handleGridOrSingleSelect() {
