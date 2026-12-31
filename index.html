@@ -941,7 +941,7 @@ function getGridScanTargets() {
             if (!hasStarted) {
                 hasStarted = true;
                 updateMenu();
-            } else if (!isPlaybackMode) {
+           } else if (!isPlaybackMode && layoutMode === '1') {
                 if (e.clientX < window.innerWidth / 2) {
                     scanNext();
                 } else {
