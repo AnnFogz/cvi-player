@@ -480,12 +480,13 @@ if (chosenVoice) utterance.voice = chosenVoice;
             const match = trimmed.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             return match ? match[1] : null;
         }
-        function getItemThumbnail(item) {
+   function getItemThumbnail(item) {
     // Leaves room for Option B (custom uploaded photo) later
     if (item.customThumb) return item.customThumb;
-    if (!item.youtubeId) return '';
+    const vidId = item.videoId || item.id || '';
+    if (!vidId) return '';
     const frame = item.thumbFrame || 'hqdefault'; // hqdefault, hq1, hq2, or hq3
-    return `https://img.youtube.com/vi/${item.youtubeId}/${frame}.jpg`;
+    return `https://img.youtube.com/vi/${vidId}/${frame}.jpg`;
 }
 
         playlistSelect.addEventListener('change', () => {
@@ -633,9 +634,7 @@ const maxItems = parseInt(layoutMode, 10);
                             : 'border-yellow-400'
                     }`;
 
-                    // Automatically pull YouTube thumbnail if video ID exists
-                    const vidId = item.videoId || item.id || '';
-                    const thumbUrl = vidId ? `https://img.youtube.com/vi/${vidId}/hqdefault.jpg` : '';
+                 const thumbUrl = getItemThumbnail(item);
 
                     if (thumbUrl) {
                         const img = document.createElement('img');
