@@ -485,7 +485,8 @@ if (chosenVoice) utterance.voice = chosenVoice;
     if (item.customThumb) return item.customThumb;
     const vidId = item.videoId || item.id || '';
     if (!vidId) return '';
-    const frame = item.thumbFrame || 'hq3'; // hqdefault, hq1, hq2, or hq3
+   const frames = ['hq1', 'hq2', 'hq3'];
+const frame = item.thumbFrame || frames[vidId.charCodeAt(0) % frames.length];
     return `https://img.youtube.com/vi/${vidId}/${frame}.jpg`;
 }
 
