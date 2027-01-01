@@ -178,11 +178,18 @@
                     </button>
                     <p id="upload-status" class="text-sm font-bold text-green-400 hidden"></p>
                 </div>
-                <div class="mt-6 pt-4 border-t border-zinc-700">
-          <h3 class="text-lg font-bold text-yellow-400 mb-2">Customize Song Photos (Optional)</h3>
-          <p class="text-xs text-zinc-400 mb-3">Upload a screenshot or photo for any song. Songs without a custom photo will keep using their YouTube thumbnail.</p>
-          <div id="custom-thumb-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
-        </div>
+            <div class="mt-6 pt-4 border-t border-zinc-700">
+       <h3 class="text-lg font-bold text-yellow-400 mb-2">Customize Song Photos (Optional)</h3>
+       <p class="text-xs text-zinc-400 mb-3">Click 🔍 to search, drag an image onto a row, click a row and press Cmd+V / Ctrl+V to paste, or use 📷 Photo.</p>
+       <div class="flex flex-wrap gap-2 mb-3">
+         <button id="export-backup-btn" type="button" class="bg-blue-600 text-white text-xs font-bold px-3 py-1.5 rounded hover:bg-blue-500">⬇️ Export Backup (with Photos)</button>
+         <label class="cursor-pointer bg-zinc-700 text-white text-xs font-bold px-3 py-1.5 rounded hover:bg-zinc-600">
+           ⬆️ Import Backup
+           <input id="import-backup-input" type="file" accept=".json" class="hidden">
+         </label>
+       </div>
+       <div id="custom-thumb-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+     </div>
             </section>
         </div>
     </div>
@@ -494,7 +501,190 @@ if (chosenVoice) utterance.voice = chosenVoice;
 const frame = item.thumbFrame || frames[vidId.charCodeAt(0) % frames.length];
     return `https://img.youtube.com/vi/${vidId}/${frame}.jpg`;
 }
-function renderCustomThumbList() {
+function saveAndRefreshThumbs() {
+            savedPlaylists[activePlaylistName] = playlist;
+            localStorage.setItem('cvi_playlists', JSON.stringify(savedPlaylists));
+            renderCustomThumbList();
+            if (hasStarted && !isPlaybackMode) updateMenu();
+        }
+
+        function applyCustomImageBlob(fileOrBlob, item) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const image = new Image();
+                image.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 320;
+                    const scale = Math.min(1, maxW / image.width);
+                    canvas.width = image.width * scale;
+                    canvas.height = image.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+                    item.customThumb = canvas.toDataURL('image/jpeg', 0.75);
+                    saveAndRefreshThumbs();
+                };
+                image.src = ev.target.result;
+            };
+            reader.readAsDataURL(fileOrBlob);
+        }
+
+        function renderCustomThumbList() {
+            const container = document.getElementById('custom-thumb-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (!playlist || playlist.length === 0) {
+                container.innerHTML = '<p class="text-sm text-zinc-500">No songs in this playlist yet.</p>';
+                return;
+            }
+
+            playlist.forEach((item, idx) => {
+                const songName = item.title || item.name || `Song ${idx + 1}`;
+                const row = document.createElement('div');
+                row.tabIndex = 0; // lets you click the row and press Cmd+V to paste
+                row.className = 'flex items-center justify-between gap-2 bg-zinc-800 p-2 rounded-lg border-2 border-transparent focus:border-yellow-400 outline-none transition';
+
+                // Drag-and-drop support
+                row.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    row.classList.add('border-yellow-400', 'bg-zinc-700');
+                });
+                row.addEventListener('dragleave', () => {
+                    row.classList.remove('border-yellow-400', 'bg-zinc-700');
+                });
+                row.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    row.classList.remove('border-yellow-400', 'bg-zinc-700');
+                    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+                    if (file && file.type.startsWith('image/')) {
+                        applyCustomImageBlob(file, item);
+                    }
+                });
+
+                // Copy & Paste support (click row -> Cmd+V / Ctrl+V)
+                row.addEventListener('paste', (e) => {
+                    const items = (e.clipboardData || window.clipboardData).items;
+                    for (let i = 0; i < items.length; i++) {
+                        if (items[i].type.startsWith('image/')) {
+                            e.preventDefault();
+                            applyCustomImageBlob(items[i].getAsFile(), item);
+                            break;
+                        }
+                    }
+                });
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-2 min-w-0';
+
+                const img = document.createElement('img');
+                img.src = getItemThumbnail(item);
+                img.className = 'w-12 h-8 object-cover rounded shrink-0 bg-zinc-900';
+
+                const title = document.createElement('span');
+                title.className = 'text-sm text-white truncate';
+                title.textContent = songName;
+
+                left.appendChild(img);
+                left.appendChild(title);
+
+                const right = document.createElement('div');
+                right.className = 'flex items-center gap-1 shrink-0';
+
+                // Direct Google Images search button
+                const searchLink = document.createElement('a');
+                searchLink.href = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(songName)}`;
+                searchLink.target = '_blank';
+                searchLink.rel = 'noopener noreferrer';
+                searchLink.className = 'bg-zinc-600 text-white text-xs font-bold px-2 py-1 rounded hover:bg-zinc-500';
+                searchLink.textContent = '🔍 Find';
+                right.appendChild(searchLink);
+
+                // Standard file upload button
+                const label = document.createElement('label');
+                label.className = 'cursor-pointer bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded hover:bg-yellow-300';
+                label.textContent = '📷 Photo';
+
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'image/*';
+                fileInput.className = 'hidden';
+                fileInput.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (file) applyCustomImageBlob(file, item);
+                });
+                label.appendChild(fileInput);
+                right.appendChild(label);
+
+                if (item.customThumb) {
+                    const resetBtn = document.createElement('button');
+                    resetBtn.type = 'button';
+                    resetBtn.className = 'bg-red-700 text-white text-xs px-2 py-1 rounded hover:bg-red-600';
+                    resetBtn.textContent = 'Reset';
+                    resetBtn.addEventListener('click', () => {
+                        delete item.customThumb;
+                        saveAndRefreshThumbs();
+                    });
+                    right.appendChild(resetBtn);
+                }
+
+                row.appendChild(left);
+                row.appendChild(right);
+                container.appendChild(row);
+            });
+        }
+
+        // Export Backup (.json with all playlists + custom photos)
+        const exportBackupBtn = document.getElementById('export-backup-btn');
+        if (exportBackupBtn) {
+            exportBackupBtn.addEventListener('click', () => {
+                const data = {
+                    activePlaylistName,
+                    savedPlaylists
+                };
+                const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `cvi-player-backup.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+            });
+        }
+
+        // Import Backup (.json)
+        const importBackupInput = document.getElementById('import-backup-input');
+        if (importBackupInput) {
+            importBackupInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (data && data.savedPlaylists) {
+                            savedPlaylists = data.savedPlaylists;
+                            activePlaylistName = data.activePlaylistName || Object.keys(savedPlaylists)[0];
+                            playlist = savedPlaylists[activePlaylistName] || [];
+                            localStorage.setItem('cvi_playlists', JSON.stringify(savedPlaylists));
+                            localStorage.setItem('cvi_active_playlist', activePlaylistName);
+                            if (typeof refreshPlaylistDropdown === 'function') refreshPlaylistDropdown();
+                            renderCustomThumbList();
+                            if (hasStarted && !isPlaybackMode) updateMenu();
+                            alert('Backup imported! All playlists and custom photos are ready.');
+                        }
+                    } catch (err) {
+                        alert('That backup file could not be read.');
+                    }
+                };
+                reader.readAsText(file);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', renderCustomThumbList);
+        if (typeof playlistSelect !== 'undefined' && playlistSelect) {
+            playlistSelect.addEventListener('change', () => setTimeout(renderCustomThumbList, 50));
+        }
+        renderCustomThumbList();
             const container = document.getElementById('custom-thumb-list');
             if (!container) return;
             container.innerHTML = '';
