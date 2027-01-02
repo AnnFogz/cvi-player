@@ -858,8 +858,8 @@ const maxItems = parseInt(layoutMode, 10);
                 const itemsToShow = playlist.slice(startIndex, startIndex + maxItems);
 
                 itemsToShow.forEach((item, index) => {
-                    const globalIndex = startIndex + index;
-                if (hasStarted && globalIndex === currentIndex) {
+                  const globalIndex = startIndex + index;
+                if (zoomScanEnabled && shouldShowZoom && globalIndex === currentIndex) {
                     const imgSrc = typeof getItemThumbnail === 'function' ? getItemThumbnail(item) : (item.thumbnail || '');
                     showZoomOverlay(imgSrc, item.title);
                 }
@@ -1180,6 +1180,7 @@ function getGridScanTargets() {
             if (isSettingsOpen) return;
             if (e.code === 'Space' || e.code === 'Tab' || e.code === 'ArrowRight' || e.key === '1') {
                 e.preventDefault();
+                shouldShowZoom = true;
                 handleGridOrSingleScan();
             } else if (e.code === 'Enter' || e.code === 'ArrowLeft' || e.key === '2') {
                 e.preventDefault();
@@ -1209,11 +1210,15 @@ function getGridScanTargets() {
                 if (!hasStarted) hasStarted = true;
                 controlIndex = index;
                 updatePlaybackControls(false);
+                shouldShowZoom = false;
                 executeControlAction();
             });
         });  
   // --- FULL-SCREEN ZOOM OVERLAY FOR SCANNING ---
-    function showZoomOverlay(imgSrc, labelText) {
+    let zoomScanEnabled = localStorage.getItem('zoomScanEnabled') !== 'false';
+let shouldShowZoom = false;
+        function showZoomOverlay(imgSrc, labelText) {
+        if (!zoomScanEnabled) return;
         const zoomOverlay = document.getElementById('zoom-overlay');
         const zoomOverlayImg = document.getElementById('zoom-overlay-img');
         const zoomOverlayLabel = document.getElementById('zoom-overlay-label');
