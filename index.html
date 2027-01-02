@@ -321,7 +321,7 @@ let layoutMode = localStorage.getItem('cvi_layout_mode') || '1';
     }
 
     function loadSpotifyTrack(url) {
-        const uri = getSpotifyUri(url);
+   const uri = getSpotifyUri(url);
         if (!uri) return false;
         const ytEl = document.getElementById('youtube-player');
         let spEl = document.getElementById('spotify-player');
@@ -821,10 +821,12 @@ function saveAndRefreshThumbs() {
                         title = parts[0].replace(/^"|"$/g, '').trim();
                         urlPart = parts[1].replace(/^"|"$/g, '').trim();
                     }
-                    const vidId = extractYouTubeId(urlPart);
-                    if (vidId) {
-                        parsed.push({ title: title || `Video ${parsed.length + 1}`, id: vidId });
-                    }
+                 const vidId = extractYouTubeId(urlPart);
+        if (vidId) {
+            parsed.push({ title: title || `Video ${parsed.length + 1}`, id: vidId, url: urlPart });
+        } else if (urlPart && urlPart.includes('spotify.com')) {
+            parsed.push({ title: title || `Song ${parsed.length + 1}`, id: urlPart, url: urlPart });
+        } 
                 });
 
                 if (parsed.length === 0) {
