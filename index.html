@@ -601,7 +601,28 @@ function saveAndRefreshThumbs() {
                 searchLink.className = 'bg-zinc-600 text-white text-xs font-bold px-2 py-1 rounded hover:bg-zinc-500';
                 searchLink.textContent = '🔍 Find';
                 right.appendChild(searchLink);
-
+// Clipboard Paste button (for iPad)
+        const pasteBtn = document.createElement('button');
+        pasteBtn.type = 'button';
+        pasteBtn.textContent = '📋 Paste';
+        pasteBtn.className = 'bg-zinc-700 hover:bg-zinc-600 text-white text-xs font-bold px-2 py-1 rounded';
+        pasteBtn.addEventListener('click', async () => {
+            try {
+                const items = await navigator.clipboard.read();
+                for (const clipItem of items) {
+                    const imageType = clipItem.types.find(t => t.startsWith('image/'));
+                    if (imageType) {
+                        const blob = await clipItem.getType(imageType);
+                        applyCustomImageBlob(blob, item);
+                        return;
+                    }
+                }
+                alert('No image found on clipboard. Tap and hold a photo in Safari/Google Images and choose "Copy Image".');
+            } catch (err) {
+                alert('Could not read clipboard. When prompted by iPad, tap "Allow Paste".');
+            }
+        });
+        right.appendChild(pasteBtn);
                 // Standard file upload button
                 const label = document.createElement('label');
                 label.className = 'cursor-pointer bg-yellow-400 text-black text-xs font-bold px-2 py-1 rounded hover:bg-yellow-300';
