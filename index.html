@@ -116,6 +116,10 @@
         <option value="8">8 Buttons (4 × 2 Grid)</option>
         <option value="16">16 Buttons (4 × 4 Grid)</option>
     </select>
+   <label class="flex items-center gap-3 cursor-pointer mt-4">
+    <input type="checkbox" id="zoom-scan-toggle" class="w-6 h-6 accent-yellow-400" checked>
+    <span class="text-white font-bold text-lg">Zoom icons to full screen while scanning</span>
+</label> 
 </section> <!-- VOICE SETTINGS -->
             <section class="space-y-4">
                 <div class="flex justify-between items-center border-b border-zinc-700 pb-1">
@@ -1217,6 +1221,17 @@ function getGridScanTargets() {
   // --- FULL-SCREEN ZOOM OVERLAY FOR SCANNING ---
     let zoomScanEnabled = localStorage.getItem('zoomScanEnabled') !== 'false';
 let shouldShowZoom = false;
+        const zoomScanToggle = document.getElementById('zoom-scan-toggle');
+if (zoomScanToggle) {
+    zoomScanToggle.checked = zoomScanEnabled;
+    zoomScanToggle.addEventListener('change', (e) => {
+        zoomScanEnabled = e.target.checked;
+        localStorage.setItem('zoomScanEnabled', zoomScanEnabled);
+        if (!zoomScanEnabled) {
+            hideZoomOverlay();
+        }
+    });
+}
         function showZoomOverlay(imgSrc, labelText) {
         if (!zoomScanEnabled) return;
         const zoomOverlay = document.getElementById('zoom-overlay');
@@ -1235,6 +1250,7 @@ let shouldShowZoom = false;
     }
 
     function hideZoomOverlay() {
+        shouldShowZoom = false;
         const zoomOverlay = document.getElementById('zoom-overlay');
         if (!zoomOverlay) return;
         zoomOverlay.classList.add('hidden');
