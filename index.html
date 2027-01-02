@@ -1248,7 +1248,6 @@ function getGridScanTargets() {
         zoomTouchLocked = true;
         setTimeout(() => { zoomTouchLocked = false; }, 500);
 
-        if (e.cancelable) e.preventDefault();
         e.stopPropagation();
 
         hideZoomOverlay();
@@ -1263,6 +1262,21 @@ function getGridScanTargets() {
     document.addEventListener('touchstart', handleZoomSelect, { passive: false });
     // Fallback for mouse / trackpad / single click
     document.addEventListener('click', handleZoomSelect);
+        // Whole-screen tap support for 1-icon mode
+    let oneGridTouchLocked = false;
+    function handleOneGridTap(e) {
+        if (isPlaybackMode || layoutMode !== '1' || !hasStarted) return;
+        // Don't hijack taps on Settings, buttons, inputs, or modals
+        if (e.target.closest('button, input, select, textarea, label, a, #settings-modal')) return;
+        if (oneGridTouchLocked) return;
+        oneGridTouchLocked = true;
+        setTimeout(() => { oneGridTouchLocked = false; }, 500);
+        if (typeof makeSelection === 'function') {
+            makeSelection();
+        }
+    }
+    document.addEventListener('touchstart', handleOneGridTap, { passive: true });
+    document.addEventListener('click', handleOneGridTap);
     </script>
 
 <!-- Full-Screen Zoom / Spotlight Overlay for Scanning -->
@@ -1270,9 +1284,9 @@ function getGridScanTargets() {
      class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 cursor-pointer select-none"
     style="background-color: rgba(0, 0, 0, 0.72); touch-action: none;">
     <img id="zoom-overlay-img" src="" alt=""
-         class="max-h-[60vh] max-w-[80vw] object-contain rounded-3xl border-8 border-yellow-400 shadow-2xl mb-6" />
+         class="max-h-[78vh] max-w-[92vw] w-auto h-auto object-contain rounded-3xl border-8 border-yellow-400 shadow-2xl mb-4" />
     <div id="zoom-overlay-label"
-         class="text-yellow-400 text-5xl md:text-7xl font-black uppercase tracking-wide text-center drop-shadow-lg"></div>
+         class="text-yellow-400 text-6xl md:text-8xl font-black uppercase tracking-wide text-center drop-shadow-lg leading-tight"></div>
 </div>
 </body>
 </html>
