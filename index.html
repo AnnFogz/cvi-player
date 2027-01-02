@@ -301,12 +301,18 @@ let layoutMode = localStorage.getItem('cvi_layout_mode') || '1';
             ytPlayer = new YT.Player('youtube-player', {
                 videoId: videoId,
                 playerVars: playerVars,
-                events: {
-                    onReady: (event) => {
-                        event.target.unMute();
-                        event.target.playVideo();
+              events: {
+                onReady: (event) => {
+                    event.target.unMute();
+                    event.target.playVideo();
+                },
+                onStateChange: (event) => {
+                    if (event.data === YT.PlayerState.ENDED) {
+                        isPlaybackMode = false;
+                        updateMenu();
                     }
                 }
+            }
             });
         }
 
