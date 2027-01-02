@@ -306,10 +306,16 @@ let layoutMode = localStorage.getItem('cvi_layout_mode') || '1';
                     event.target.unMute();
                     event.target.playVideo();
                 },
-                onStateChange: (event) => {
+               onStateChange: (event) => {
                     if (event.data === YT.PlayerState.ENDED) {
-                        isPlaybackMode = false;
-                        updateMenu();
+                        const backBtn = document.querySelector('[data-control="back"]');
+                        if (backBtn) {
+                            backBtn.click();
+                        }
+                        if (document.activeElement) {
+                            document.activeElement.blur();
+                        }
+                        window.focus();
                     }
                 }
             }
