@@ -25,6 +25,8 @@
             100% { box-shadow: 0 0 45px #FFFF00; }
         }
     </style>
+    <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
+```[cite: 13]
 </head>
 <body class="h-screen overflow-hidden flex flex-col justify-between p-6 select-none">
 
@@ -304,6 +306,47 @@ let layoutMode = localStorage.getItem('cvi_layout_mode') || '1';
             if (window.location.origin && window.location.origin.startsWith('http')) {
                 playerVars.origin = window.location.origin;
             }
+// --- SPOTIFY EMBED PLAYER SUPPORT ---
+    let spotifyController = null;
+    let spotifyApi = null;
+    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+        spotifyApi = IFrameAPI;
+    };
+
+    function getSpotifyUri(url) {
+        if (!url || !url.includes('spotify.com')) return null;
+        const match = url.match(/open\.spotify\.com\/(track|album|playlist)\/([a-zA-Z0-9]+)/);
+        if (!match) return null;
+        return `spotify:${match[1]}:${match[2]}`;
+    }
+
+    function loadSpotifyTrack(url) {
+        const uri = getSpotifyUri(url);
+        if (!uri) return false;
+        const ytEl = document.getElementById('youtube-player');
+        let spEl = document.getElementById('spotify-player');
+        if (ytEl) ytEl.style.display = 'none';
+        if (!spEl) {
+            spEl = document.createElement('div');
+            spEl.id = 'spotify-player';
+            spEl.style.width = '100%';
+            spEl.style.height = '100%';
+            if (ytEl && ytEl.parentNode) ytEl.parentNode.appendChild(spEl);
+        }
+        spEl.style.display = 'block';
+
+        if (spotifyController) {
+            spotifyController.loadUri(uri);
+            spotifyController.play();
+        } else if (spotifyApi) {
+            spotifyApi.createController(spEl, { uri: uri, width: '100%', height: '100%' }, (controller) => {
+                spotifyController = controller;
+                spotifyController.play();
+            });
+        }
+        return true;
+    }
+            
 
             ytPlayer = new YT.Player('youtube-player', {
                 videoId: videoId,
@@ -1039,6 +1082,18 @@ btn.style.zIndex = isFocused ? '50' : '1';
             if (!isPlaybackMode) {
                 const item = playlist[currentIndex];
                 speak(`You chose: ${item.title}.`, 'select');
+                if (item.url && item.url.includes('spotify.com')) {
+            isPlaybackMode = true;
+            hideZoomOverlay();
+            loadSpotifyTrack(item.url);
+            if (typeof updatePlaybackControls === 'function') updatePlaybackControls();
+            return;
+        } else {
+            const spEl = document.getElementById('spotify-player');
+            const ytEl = document.getElementById('youtube-player');
+            if (spEl) spEl.style.display = 'none';
+            if (ytEl) ytEl.style.display = 'block';
+        }
                 hideZoomOverlay();
                 startPlayback(item);
             } else {
