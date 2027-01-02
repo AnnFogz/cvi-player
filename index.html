@@ -1212,12 +1212,11 @@ function getGridScanTargets() {
                 executeControlAction();
             });
         });  
-   // --- FULL-SCREEN ZOOM OVERLAY FOR SCANNING ---
-    const zoomOverlay = document.getElementById('zoom-overlay');
-    const zoomOverlayImg = document.getElementById('zoom-overlay-img');
-    const zoomOverlayLabel = document.getElementById('zoom-overlay-label');
-
+  // --- FULL-SCREEN ZOOM OVERLAY FOR SCANNING ---
     function showZoomOverlay(imgSrc, labelText) {
+        const zoomOverlay = document.getElementById('zoom-overlay');
+        const zoomOverlayImg = document.getElementById('zoom-overlay-img');
+        const zoomOverlayLabel = document.getElementById('zoom-overlay-label');
         if (!zoomOverlay) return;
         if (imgSrc) {
             zoomOverlayImg.src = imgSrc;
@@ -1231,23 +1230,24 @@ function getGridScanTargets() {
     }
 
     function hideZoomOverlay() {
+        const zoomOverlay = document.getElementById('zoom-overlay');
         if (!zoomOverlay) return;
         zoomOverlay.classList.add('hidden');
         zoomOverlay.classList.remove('flex');
     }
 
-    // Tapping anywhere on the zoomed icon selects the current item or playback control
-    if (zoomOverlay) {
-        zoomOverlay.addEventListener('click', (e) => {
+    document.addEventListener('click', (e) => {
+        const zoomOverlay = document.getElementById('zoom-overlay');
+        if (zoomOverlay && !zoomOverlay.classList.contains('hidden') && zoomOverlay.contains(e.target)) {
             e.stopPropagation();
             hideZoomOverlay();
-         if (isPlaybackMode) {
-                    executeControlAction();
-                } else if (typeof makeSelection === 'function') {
-                    makeSelection();
-                }
-        });
-    }
+            if (isPlaybackMode) {
+                executeControlAction();
+            } else if (typeof makeSelection === 'function') {
+                makeSelection();
+            }
+        }
+    });
     </script>
 
 <!-- Full-Screen Zoom / Spotlight Overlay for Scanning -->
