@@ -858,6 +858,11 @@ const maxItems = parseInt(layoutMode, 10);
                 const itemsToShow = playlist.slice(startIndex, startIndex + maxItems);
 
                 itemsToShow.forEach((item, index) => {
+                    const globalIndex = startIndex + index;
+                if (hasStarted && globalIndex === currentIndex) {
+                    const imgSrc = typeof getItemThumbnail === 'function' ? getItemThumbnail(item) : (item.thumbnail || '');
+                    showZoomOverlay(imgSrc, item.title);
+                }
                     const realIndex = startIndex + index;
                     const isFocused = realIndex === currentIndex;
                     const btn = document.createElement('button');
@@ -1027,6 +1032,7 @@ btn.style.zIndex = isFocused ? '50' : '1';
             if (!isPlaybackMode) {
                 const item = playlist[currentIndex];
                 speak(`You chose: ${item.title}.`, 'select');
+                hideZoomOverlay();
                 startPlayback(item);
             } else {
                 executeControlAction();
@@ -1048,6 +1054,14 @@ btn.style.zIndex = isFocused ? '50' : '1';
                 if (index === controlIndex) {
                     btn.classList.add('focus-ring', 'bg-red-950', 'text-yellow-300');
                     btn.style.borderColor = "#FF0000";
+                    if (shouldSpeak) {
+                const img = btn.querySelector('img');
+                const label = btn.querySelector('span');
+                showZoomOverlay(
+                    img ? img.src : '',
+                    label ? label.textContent : (img ? img.alt : '')
+                );
+            }
                     if (shouldSpeak) {
                         const actionName = btn.getAttribute('data-control');
                         if (actionName === 'pause') {
@@ -1198,6 +1212,52 @@ function getGridScanTargets() {
                 executeControlAction();
             });
         });  
+   // --- FULL-SCREEN ZOOM OVERLAY FOR SCANNING ---
+    const zoomOverlay = document.getElementById('zoom-overlay');
+    const zoomOverlayImg = document.getElementById('zoom-overlay-img');
+    const zoomOverlayLabel = document.getElementById('zoom-overlay-label');
+
+    function showZoomOverlay(imgSrc, labelText) {
+        if (!zoomOverlay) return;
+        if (imgSrc) {
+            zoomOverlayImg.src = imgSrc;
+            zoomOverlayImg.classList.remove('hidden');
+        } else {
+            zoomOverlayImg.classList.add('hidden');
+        }
+        zoomOverlayLabel.textContent = labelText || '';
+        zoomOverlay.classList.remove('hidden');
+        zoomOverlay.classList.add('flex');
+    }
+
+    function hideZoomOverlay() {
+        if (!zoomOverlay) return;
+        zoomOverlay.classList.add('hidden');
+        zoomOverlay.classList.remove('flex');
+    }
+
+    // Tapping anywhere on the zoomed icon selects the current item or playback control
+    if (zoomOverlay) {
+        zoomOverlay.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hideZoomOverlay();
+         if (isPlaybackMode) {
+                    executeControlAction();
+                } else if (typeof makeSelection === 'function') {
+                    makeSelection();
+                }
+        });
+    }
     </script>
+
+<!-- Full-Screen Zoom / Spotlight Overlay for Scanning -->
+<div id="zoom-overlay"
+     class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 cursor-pointer select-none"
+     style="background-color: rgba(0, 0, 0, 0.72);">
+    <img id="zoom-overlay-img" src="" alt=""
+         class="max-h-[60vh] max-w-[80vw] object-contain rounded-3xl border-8 border-yellow-400 shadow-2xl mb-6" />
+    <div id="zoom-overlay-label"
+         class="text-yellow-400 text-5xl md:text-7xl font-black uppercase tracking-wide text-center drop-shadow-lg"></div>
+</div>
 </body>
 </html>
