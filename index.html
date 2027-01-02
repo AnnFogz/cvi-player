@@ -1236,24 +1236,39 @@ function getGridScanTargets() {
         zoomOverlay.classList.remove('flex');
     }
 
-    document.addEventListener('click', (e) => {
+   let zoomTouchLocked = false;
+
+    function handleZoomSelect(e) {
         const zoomOverlay = document.getElementById('zoom-overlay');
-        if (zoomOverlay && !zoomOverlay.classList.contains('hidden') && zoomOverlay.contains(e.target)) {
-            e.stopPropagation();
-            hideZoomOverlay();
-            if (isPlaybackMode) {
-                executeControlAction();
-            } else if (typeof makeSelection === 'function') {
-                makeSelection();
-            }
+        if (!zoomOverlay || zoomOverlay.classList.contains('hidden')) return;
+        if (!zoomOverlay.contains(e.target)) return;
+
+        // Ignore extra fingers from the same whole-hand tap
+        if (zoomTouchLocked) return;
+        zoomTouchLocked = true;
+        setTimeout(() => { zoomTouchLocked = false; }, 500);
+
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+
+        hideZoomOverlay();
+        if (isPlaybackMode) {
+            executeControlAction();
+        } else if (typeof makeSelection === 'function') {
+            makeSelection();
         }
-    });
+    }
+
+    // Triggers on the very first contact (whole hand, multi-finger, or slight slide)
+    document.addEventListener('touchstart', handleZoomSelect, { passive: false });
+    // Fallback for mouse / trackpad / single click
+    document.addEventListener('click', handleZoomSelect);
     </script>
 
 <!-- Full-Screen Zoom / Spotlight Overlay for Scanning -->
 <div id="zoom-overlay"
      class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6 cursor-pointer select-none"
-     style="background-color: rgba(0, 0, 0, 0.72);">
+    style="background-color: rgba(0, 0, 0, 0.72); touch-action: none;">
     <img id="zoom-overlay-img" src="" alt=""
          class="max-h-[60vh] max-w-[80vw] object-contain rounded-3xl border-8 border-yellow-400 shadow-2xl mb-6" />
     <div id="zoom-overlay-label"
