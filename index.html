@@ -105,6 +105,9 @@
                 <button id="close-settings-btn" class="bg-red-700 hover:bg-red-600 text-white font-black px-5 py-2 rounded-xl text-lg uppercase">
                     Done
                 </button>
+              <button id="reset-app-btn" class="bg-zinc-700 hover:bg-zinc-600 text-white font-bold px-4 py-2 rounded-xl ml-2">
+    Start Over
+</button> 
             </div>
 
            <!-- DISPLAY LAYOUT SETTINGS -->
@@ -1232,6 +1235,12 @@ if (zoomScanToggle) {
         }
     });
 }
+        const resetAppBtn = document.getElementById('reset-app-btn');
+    if (resetAppBtn) {
+        resetAppBtn.addEventListener('click', () => {
+            window.location.reload();
+        });
+    }
         function showZoomOverlay(imgSrc, labelText) {
         if (!zoomScanEnabled) return;
         const zoomOverlay = document.getElementById('zoom-overlay');
